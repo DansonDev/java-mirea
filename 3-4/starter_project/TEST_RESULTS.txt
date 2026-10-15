@@ -1,0 +1,23 @@
+SelfCheck
+PASS
+
+AdditionalChecks
+PASS: Обычный расчёт
+PASS: Нижняя цена
+PASS: Верхние границы
+PASS: НДС после скидки
+PASS: Без НДС
+PASS: Дробные значения
+PASS: Округление
+PASS: Количество 0
+PASS: Количество -1
+PASS: Количество 10001
+PASS: Цена 0
+PASS: Цена -1
+PASS: Цена выше максимума
+PASS: Скидка -1
+PASS: Скидка 30.01
+PASS: Скидка 30
+PASS: NaN
+PASS: Infinity
+Все проверки пройдены: 18

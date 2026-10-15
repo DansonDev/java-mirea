@@ -1,0 +1,15 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.35];
+ node [fontname="Arial", fontsize=15, shape=box, style="rounded", margin="0.13,0.09"];
+ edge [fontname="Arial", fontsize=12, arrowsize=0.7];
+ApprovalRouter [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BGCOLOR="#eeeeee"><B>ApprovalRouter</B></TD></TR><TR><TD ALIGN="LEFT">+ FINANCE_LIMIT: long = 500000 {static final}</TD></TR><TR><TD ALIGN="LEFT">− BOARD_LIMIT: long = 1000000 {static final}</TD></TR><TR><TD ALIGN="LEFT">+ route(amount: long, urgent: boolean, risk: RiskLevel,</TD></TR><TR><TD ALIGN="LEFT">  containsPersonalData: boolean): ApprovalRoute</TD></TR><TR><TD ALIGN="LEFT">+ addBoardEligibility(amount: long, risk: RiskLevel): boolean</TD></TR></TABLE>>];
+RiskLevel [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BGCOLOR="#eeeeee"><B>RiskLevel</B></TD></TR><TR><TD ALIGN="LEFT">«enumeration»</TD></TR><TR><TD ALIGN="LEFT">LOW, MEDIUM, HIGH</TD></TR></TABLE>>];
+ApprovalRoute [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BGCOLOR="#eeeeee"><B>ApprovalRoute</B></TD></TR><TR><TD ALIGN="LEFT">«enumeration»</TD></TR><TR><TD ALIGN="LEFT">STANDARD, FAST_TRACK, FINANCE_REVIEW,</TD></TR><TR><TD ALIGN="LEFT">DIRECTOR_REVIEW, SECURITY_REVIEW, BOARD_REVIEW</TD></TR></TABLE>>];
+SelfCheck [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BGCOLOR="#eeeeee"><B>SelfCheck</B></TD></TR><TR><TD ALIGN="LEFT">− router: ApprovalRouter {static final}; − passed, count: int {static}</TD></TR><TR><TD ALIGN="LEFT">+ main(args: String[]): void {static}</TD></TR><TR><TD ALIGN="LEFT">− unitChecks(): void {static}</TD></TR><TR><TD ALIGN="LEFT">− routeCheck(amount: long, urgent: boolean, risk: RiskLevel,</TD></TR><TR><TD ALIGN="LEFT">  personal: boolean, expected: ApprovalRoute, error: String): void {static}</TD></TR><TR><TD ALIGN="LEFT">− lineCheck(line: String, error: String): void {static}</TD></TR><TR><TD ALIGN="LEFT">− routeLine(line: String): ApprovalRoute {static}</TD></TR><TR><TD ALIGN="LEFT">− parseBoolean(text: String, name: String): boolean {static}</TD></TR><TR><TD ALIGN="LEFT">− dataChecks(filename: String): void {static}</TD></TR><TR><TD ALIGN="LEFT">− interactive(): void {static}</TD></TR><TR><TD ALIGN="LEFT">− result(ok: boolean, name: String): void {static}</TD></TR></TABLE>>];
+SelfCheck -> ApprovalRouter [style=dashed, label="вызывает", arrowhead=open];
+ApprovalRouter -> RiskLevel [style=dashed, label="параметр", arrowhead=open];
+ApprovalRouter -> ApprovalRoute [style=dashed, label="возвращает", arrowhead=open];
+SelfCheck -> RiskLevel [style=dashed, constraint=false, arrowhead=open];
+SelfCheck -> ApprovalRoute [style=dashed, constraint=false, arrowhead=open];
+{rank=same; RiskLevel; ApprovalRoute}
+}

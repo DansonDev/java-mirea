@@ -1,0 +1,20 @@
+@startuml
+class User { id: UUID; name: String; role: Role; active: boolean }
+class PurchaseRequest { id: UUID; departmentId: UUID; status: RequestStatus; revision: int; stage: Stage
+submit(); recordDecision(); calculateTotal(); canCreateOrder() }
+class RequestItem { id: UUID; name: String; quantity: Decimal; unitPrice: Decimal
+subtotal() }
+class Approval { id: UUID; requestRevision: int; stage: Stage; approverId: UUID; decision: Decision; comment: String; at: Instant
+validateComment() }
+class PurchaseOrder { id: UUID; requestId: UUID; supplierId: UUID; createdAt: Instant; status: OrderStatus
+createFrom(request) }
+class Supplier { id: UUID; name: String; active: boolean
+isActive() }
+User "1" -- "0..*" PurchaseRequest : author
+User "1" -- "0..*" Approval : approver
+PurchaseRequest "1" *-- "0..*" RequestItem
+PurchaseRequest "1" -- "0..*" Approval
+PurchaseRequest "1" -- "0..1" PurchaseOrder
+Supplier "1" -- "0..*" PurchaseOrder
+note bottom of PurchaseRequest : After submission: >=1 item; sum(subtotal); approvals for current revision
+@enduml

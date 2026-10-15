@@ -1,0 +1,24 @@
+@startuml
+class OrderCalculator {
+{static} +MAX_QUANTITY: int = 10000
+{static} +MAX_PRICE: double = 5000000
+{static} +MAX_DISCOUNT: double = 30
+{static} +main(String[]): void
+{static} +isValid(int, double, double): boolean
+{static} +calculateBase(int, double): double
+{static} +applyDiscount(double, double): double
+{static} +calculateVat(double, double): double
+{static} +calculateTotal(int, double, double, double): double
+{static} -readLine(Scanner): String
+{static} -readDouble(Scanner): double
+{static} -roundMoney(double): double
+}
+class SelfCheck { {static} +main(String[]): void }
+class AdditionalChecks {
+{static} -passed: int
+{static} +main(String[]): void
+{static} -check(String, boolean): void
+}
+SelfCheck ..> OrderCalculator : checks
+AdditionalChecks ..> OrderCalculator : checks
+@enduml

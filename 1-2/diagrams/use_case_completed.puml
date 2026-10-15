@@ -1,0 +1,29 @@
+@startuml
+left to right direction
+actor Employee
+actor Manager
+actor FinanceController
+actor ProcurementSpecialist
+actor Administrator
+actor "User of any role" as AnyUser
+rectangle "Procurement requests" {
+usecase "Create and submit request" as create
+usecase "Revise returned request" as revise
+usecase "Record approval decision" as decision
+usecase "Check financing" as financing
+usecase "View approval history" as history
+usecase "Select active supplier" as supplier
+usecase "Create purchase order" as order
+usecase "Maintain supplier directory" as directory
+}
+Employee -- create
+Employee -- revise
+Manager -- decision
+FinanceController -- decision
+FinanceController -- financing
+ProcurementSpecialist -- supplier
+ProcurementSpecialist -- order
+Administrator -- directory
+AnyUser -- history
+note bottom of history : Available to all roles within their permissions
+@enduml

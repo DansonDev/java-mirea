@@ -1,0 +1,37 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.35];
+ node [fontname="Arial", fontsize=15, shape=box, style="rounded", margin="0.13,0.09"];
+ edge [fontname="Arial", fontsize=12, arrowsize=0.7];
+
+ start [shape=circle, label="", width=0.18, style=filled, fillcolor=black];
+ input [label="route: получить amount, urgent,\nrisk, containsPersonalData"];
+ valid [shape=diamond, style=solid, label="amount ≥ 0\nи risk != null?"];
+ error [label="IllegalArgumentException"];
+ personal [shape=diamond, style=solid, label="Есть персональные данные?"];
+ security [label="SECURITY_REVIEW"];
+ board [shape=diamond, style=solid, label="addBoardEligibility:\namount > 1 000 000 и risk = HIGH?"];
+ br [label="BOARD_REVIEW"];
+ high [shape=diamond, style=solid, label="risk = HIGH?"];
+ director [label="DIRECTOR_REVIEW"];
+ finance [shape=diamond, style=solid, label="amount ≥ FINANCE_LIMIT\n(500 000)?"];
+ fr [label="FINANCE_REVIEW"];
+ urgent [shape=diamond, style=solid, label="urgent = true?"];
+ fast [label="FAST_TRACK"];
+ standard [label="STANDARD"];
+ ret [label="Вернуть выбранный маршрут"];
+ end [shape=doublecircle, label="", width=0.18, style=solid];
+ start -> input -> valid;
+ valid -> personal [label="да"]; valid -> error [label="нет"];
+ personal -> security [label="да"]; personal -> board [label="нет"];
+ board -> br [label="да"]; board -> high [label="нет"];
+ high -> director [label="да"]; high -> finance [label="нет"];
+ finance -> fr [label="да"]; finance -> urgent [label="нет"];
+ urgent -> fast [label="да"]; urgent -> standard [label="нет"];
+ security -> ret; br -> ret; director -> ret; fr -> ret; fast -> ret; standard -> ret;
+ ret -> end; error -> end;
+ {rank=same; personal; security}
+ {rank=same; board; br}
+ {rank=same; high; director}
+ {rank=same; finance; fr}
+ {rank=same; urgent; fast}
+}
