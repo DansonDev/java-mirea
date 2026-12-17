@@ -15,6 +15,11 @@ public class SelfCheck {
             interactive();
             return;
         }
+        variantChecks();
+        if (args.length > 0 && args[0].equals("--variant")) {
+            if (passed != count) System.exit(1);
+            return;
+        }
         unitChecks();
         System.out.println("Unit: " + passed + "/" + count + " PASS");
         dataChecks(args.length > 0 ? args[0] : "data/sample.csv");
@@ -24,6 +29,26 @@ public class SelfCheck {
 
     private static Order newOrder() {
         return new OrderService().createOrder(new Employee("E01", "Борис Нехорошев"));
+    }
+
+    private static void variantChecks() {
+        Product mouse = new Product("M", "Mouse", 1000);
+        OrderService service = new OrderService();
+        Order order = newOrder();
+        check(new OrderItem(mouse, 1, "x".repeat(200)).getComment().length() == 200,
+                "19А: 200 символов разрешены");
+        try {
+            order.addProduct(mouse, 1, "x".repeat(201));
+            check(false, "19А: превышена длина");
+        } catch (IllegalArgumentException e) {
+            check(order.getItems().isEmpty(), "19А: 201 символ отклонён");
+        }
+        order.addProduct(mouse, 1, null);
+        check(service.addCommentSummary(order).isEmpty(), "19Б: без комментариев");
+        order.addProduct(new Product("K", "Keyboard", 2000), 1, "Офис");
+        order.addProduct(new Product("L", "Lamp", 100), 1);
+        order.addProduct(new Product("P", "Printer", 32000), 1, "Склад");
+        check(service.addCommentSummary(order).equals("Офис; Склад"), "19Б: Офис; Склад");
     }
 
     private static void unitChecks() {
@@ -89,12 +114,6 @@ public class SelfCheck {
         merged.removeProduct("missing");
         check(merged.total() == 0, "removeProduct: отсутствующий id");
 
-        Order limit = newOrder();
-        limit.addProduct(new Product("L1", "Equipment", Order.MAX_TOTAL - 1), 1);
-        check(limit.total() == Order.MAX_TOTAL - 1, "Вариант 5: на рубль ниже лимита");
-        limit.addProduct(new Product("L2", "Cable", 1), 1);
-        check(limit.total() == Order.MAX_TOTAL, "Вариант 5: ровно лимит разрешён");
-        rejectedAdd(limit, mouse, 1);
         Order duplicate = newOrder();
         duplicate.addProduct(new Product("D1", "Cable", 1), 100);
         rejectedAdd(duplicate, new Product("D1", "Cable", 1), 1);
@@ -157,8 +176,8 @@ public class SelfCheck {
 
     private static String addLine(Order order, String line) {
         String[] fields = line.split(";", -1);
-        if (fields.length != 4) {
-            throw new IllegalArgumentException("expected 4 fields");
+        if (fields.length != 4 && fields.length != 5) {
+            throw new IllegalArgumentException("expected 4 or 5 fields");
         }
         for (String field : fields) {
             if (!field.equals(field.strip())) {
@@ -171,7 +190,7 @@ public class SelfCheck {
         for (OrderItem item : order.getItems()) {
             if (item.getProduct().getId().equals(product.getId())) merged = true;
         }
-        order.addProduct(product, quantity);
+        order.addProduct(product, quantity, fields.length == 5 ? fields[4] : "");
         for (OrderItem item : order.getItems()) {
             if (item.getProduct().getId().equals(product.getId())) {
                 return "OK:" + (merged ? "merged," : "") + "qty=" + item.getQuantity();
@@ -193,19 +212,20 @@ public class SelfCheck {
                         "CSV: итоговое количество позиций и сумма");
                 continue;
             }
-            if (fields.length != 4 && fields.length != 5) {
+            if (fields.length < 4 || fields.length > 6) {
                 check(false, "CSV строка " + lineNumber + ": неверное число полей");
                 continue;
             }
             String input = fields[0] + ";" + fields[1] + ";" + fields[2] + ";" + fields[3];
+            if (fields.length == 6) input += ";" + fields[4];
             String actual;
             try {
                 actual = addLine(order, input);
             } catch (IllegalArgumentException | IllegalStateException e) {
                 actual = "SKIP:" + e.getMessage();
             }
-            if (fields.length == 5) {
-                check(actual.equals(fields[4]), "CSV строка " + lineNumber + ": " + actual);
+            if (fields.length >= 5) {
+                check(actual.equals(fields[fields.length - 1]), "CSV строка " + lineNumber + ": " + actual);
             } else {
                 System.out.println("CSV строка " + lineNumber + ": " + actual);
             }
@@ -216,8 +236,8 @@ public class SelfCheck {
     private static void interactive() {
         Order order = newOrder();
         Scanner scanner = new Scanner(System.in);
-        System.out.println("Введите productId;name;price;quantity");
-        System.out.println("Команды: remove ID, confirm, show, exit. Лимит: " + Order.MAX_TOTAL);
+        System.out.println("Введите productId;name;price;quantity[;comment]");
+        System.out.println("Команды: remove ID, confirm, show, exit.");
         while (scanner.hasNextLine()) {
             String line = scanner.nextLine();
             if (line.isBlank() || line.equals("exit")) break;
@@ -238,6 +258,7 @@ public class SelfCheck {
             System.out.println(item.getProduct().getId() + " " + item.getProduct().getName()
                     + ": " + item.getQuantity() + " шт., " + item.getLineTotal() + " руб.");
         }
+        System.out.println("Комментарии: " + new OrderService().addCommentSummary(order));
         System.out.println("Позиций: " + order.getItems().size() + ", итого: " + order.total() + " руб.");
     }
 

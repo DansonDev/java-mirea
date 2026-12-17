@@ -10,8 +10,8 @@ INTERNAL;;Empty recipient
 EMAIL;admin@example.com;
 # После ошибок обработка продолжается
 EMAIL;boss@example.com;System notification
-# Вариант 5
-EMAIL;user@test.ru;Test
-EMAIL;user@edu.org;Lesson
-EMAIL;user@other.ru;Unknown domain
-EMAIL;user@sub.example.com;Subdomain
+# Вариант 19. Учебные адреса
+DISCORD;https://discord.com/api/webhooks/demo;Hello
+DISCORD;https://example.com/api/webhooks/demo;Wrong host
+DISCORD;;Empty URL
+DISCORD;https://discord.com/api/webhooks/test;Second

@@ -13,8 +13,4 @@ public class BookingRepository {
     public List<Booking> findByRoom(String r) {
         return data.stream().filter(b -> b.roomId().equals(r)).toList();
     }
-
-    List<Booking> findAll() {
-        return List.copyOf(data);
-    }
 }

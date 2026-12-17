@@ -76,12 +76,12 @@ public class SelfCheck {
         EmployeePerformance p = new EmployeePerformance(100000, 80, 4, 2);
         check("Поля record", p.salary() == 100000 && p.kpiPercent() == 80
                 && p.rating() == 4 && p.years() == 2);
-        check("Типовой расчёт", amount(p, 15000));
+        check("Типовой расчёт", amount(p, 5000));
         check("KPI 79.99", amount(new EmployeePerformance(100000, 79.99, 4, 2), 5000));
-        check("KPI 80.00", amount(new EmployeePerformance(100000, 80, 4, 2), 15000));
-        check("Рейтинг 5", amount(new EmployeePerformance(100000, 80, 5, 2), 25000));
-        check("Стаж 6", amount(new EmployeePerformance(100000, 80, 4, 6), 17000));
-        boolean full = amount(new EmployeePerformance(100000, 80, 5, 6), 27000);
+        check("KPI 80.00", amount(new EmployeePerformance(100000, 80, 4, 2), 5000));
+        check("Рейтинг 5", amount(new EmployeePerformance(100000, 80, 5, 2), 10000));
+        check("Стаж 6", amount(new EmployeePerformance(100000, 80, 4, 6), 7000));
+        boolean full = amount(new EmployeePerformance(100000, 80, 5, 6), 12000);
         check("Обе надбавки", full);
         check("Зарплата -1", rejected(new EmployeePerformance(-1, 80, 4, 2)));
         boolean badKpi = rejected(new EmployeePerformance(100000, -1, 4, 2));
@@ -90,18 +90,18 @@ public class SelfCheck {
         check("Рейтинг 6", rejected(new EmployeePerformance(100000, 80, 6, 2)));
         check("Стаж -1", rejected(new EmployeePerformance(100000, 80, 4, -1)));
         check("Нулевая зарплата", amount(new EmployeePerformance(0, 80, 4, 2), 0));
-        check("R4. Повтор после других расчётов", amount(new EmployeePerformance(100000, 80, 4, 2), 15000));
+        check("R4. Повтор после других расчётов", amount(new EmployeePerformance(100000, 80, 4, 2), 5000));
         check("R5. Отдельно KPI выше 100", rejected(new EmployeePerformance(100000, 101, 4, 2)));
-        check("Две стороны порога", amount(new EmployeePerformance(50000, 79.99, 4, 2), 2500)
-                && amount(new EmployeePerformance(50000, 80, 4, 2), 7500));
+        check("Две стороны порога", amount(new EmployeePerformance(50000, 89.99, 4, 2), 2500)
+                && amount(new EmployeePerformance(50000, 90, 4, 2), 7500));
         check("Исключение при неверном рейтинге", rejected(new EmployeePerformance(100000, 80, -1, 2)));
-        check("Сумма ставок при KPI 70", amount(new EmployeePerformance(100000, 70, 5, 6), 17000));
+        check("Сумма ставок при KPI 70", amount(new EmployeePerformance(100000, 70, 5, 6), 12000));
     }
 
     private void variantChecks() {
-        check("А. Рейтинг 4 без надбавки", amount(new EmployeePerformance(50000, 80, 4, 2), 7500));
-        check("А. Рейтинг 5 даёт ещё 10%", amount(new EmployeePerformance(50000, 80, 5, 2), 12500));
-        check("Б. Отрицательная зарплата", rejected(new EmployeePerformance(-1, 90, 5, 6)));
-        check("Б. Отрицательный стаж", rejected(new EmployeePerformance(50000, 90, 5, -1)));
+        check("А. KPI 85 ещё даёт 5%", amount(new EmployeePerformance(100000, 85, 4, 2), 5000));
+        check("А. Обе надбавки при KPI 90", amount(new EmployeePerformance(100000, 90, 5, 6), 22000));
+        check("Б. KPI 89.99", amount(new EmployeePerformance(100000, 89.99, 4, 2), 5000));
+        check("Б. KPI 90.00", amount(new EmployeePerformance(100000, 90, 4, 2), 15000));
     }
 }

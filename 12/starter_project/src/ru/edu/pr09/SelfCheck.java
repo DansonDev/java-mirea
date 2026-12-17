@@ -12,7 +12,6 @@ import java.util.Scanner;
 import java.util.function.BooleanSupplier;
 
 public class SelfCheck {
-    private static final double LARGE_SALE_MIN = 50_000;
     private static final SalesAnalyticsService SERVICE = new SalesAnalyticsService();
 
     private int passed;
@@ -56,7 +55,7 @@ public class SelfCheck {
         List<Sale> original = List.copyOf(sales);
 
         check("01 topSales: порог 50000, лимит 3",
-                () -> SERVICE.topSales(sales, LARGE_SALE_MIN, 3).equals(List.of(third, first, second)));
+                () -> SERVICE.topSales(sales, 50_000, 3).equals(List.of(third, first, second)));
         check("02 topSales: пустой список", () -> SERVICE.topSales(List.of(), 0, 3).isEmpty());
         check("03 topSales: все ниже порога", () -> SERVICE.topSales(sales, 300_000, 3).isEmpty());
         check("04 topSales: лимит 2", () -> SERVICE.topSales(sales, 0, 2).equals(List.of(third, first)));
@@ -88,26 +87,23 @@ public class SelfCheck {
     }
 
     private void runVariantChecks() {
-        Sale moscow = new Sale("S5", "Lee", "Moscow", 150_000);
-        Sale kazan = new Sale("S6", "Petrova", "Kazan", 150_000);
-        Sale ufa = new Sale("S7", "Lee", "Ufa", 49_999);
-        Sale kazanSmall = new Sale("S8", "Ivanov", "Kazan", 50_000);
-        List<Sale> sales = List.of(moscow, ufa, kazanSmall, kazan);
-
-        check("19 вариант А: при равной сумме Kazan перед Moscow",
-                () -> SERVICE.topSales(sales, LARGE_SALE_MIN, 2).equals(List.of(kazan, moscow)));
-        check("20 вариант А: лимит применяется после сравнения регионов",
-                () -> SERVICE.topSales(sales, LARGE_SALE_MIN, 1).equals(List.of(kazan)));
-        check("21 вариант Б: регион по возрастанию, сумма внутри региона по убыванию",
-                () -> SERVICE.sortByRegionThenAmount(sales).equals(List.of(kazan, kazanSmall, moscow, ufa)));
-        check("22 вариант Б: пустой список", () -> SERVICE.sortByRegionThenAmount(List.of()).isEmpty());
+        Sale low = new Sale("S5", "Lee", "Moscow", 249_999);
+        Sale bound = new Sale("S6", "Petrova", "Kazan", 250_000);
+        Sale high = new Sale("S7", "Lee", "Ufa", 250_001);
+        List<Sale> sales = List.of(bound, low, high);
+        check("19 вариант А: от 250000 включительно",
+                () -> SERVICE.topSales(sales, 3).equals(List.of(high, bound)));
+        check("20 вариант А: лимит после сортировки",
+                () -> SERVICE.topSales(sales, 1).equals(List.of(high)));
+        check("21 вариант Б: строго выше среднего", () -> SERVICE.countAboveAverage(sales) == 1);
+        check("22 вариант Б: пустой список", () -> SERVICE.countAboveAverage(List.of()) == 0);
     }
 
     private void runInputChecks() {
-        List<Sale> sales = List.of(new Sale("S8", "Ivanov", "Kazan", 50_000),
-                new Sale("S7", "Lee", "Ufa", 49_999));
-        check("23 граница: 50000 входит, 49999 исключается",
-                () -> SERVICE.topSales(sales, LARGE_SALE_MIN, 3).equals(List.of(sales.get(0))));
+        List<Sale> sales = List.of(new Sale("S8", "Ivanov", "Kazan", 250_000),
+                new Sale("S7", "Lee", "Ufa", 249_999));
+        check("23 граница: 250000 входит, 249999 исключается",
+                () -> SERVICE.topSales(sales, 3).equals(List.of(sales.get(0))));
         check("24 граница: лимит 0", () -> SERVICE.topSales(sales, 0, 0).isEmpty());
         check("25 ошибка: отрицательный лимит", () -> rejects(() -> SERVICE.topSales(sales, 0, -1)));
         check("26 ошибка: пустой регион", () -> rejects(() -> parseSale("S9;Lee;;50000".split(";", -1))));
@@ -174,11 +170,10 @@ public class SelfCheck {
             }
         }
 
-        List<Sale> top = SERVICE.topSales(sales, LARGE_SALE_MIN, sales.size());
-        List<Sale> regional = SERVICE.sortByRegionThenAmount(sales);
+        List<Sale> top = SERVICE.topSales(sales, sales.size());
         for (int i = 0; i < sales.size(); i++) {
             Sale sale = sales.get(i);
-            String actual = (top.indexOf(sale) + 1) + "," + (regional.indexOf(sale) + 1);
+            String actual = String.valueOf(top.indexOf(sale) + 1);
             String name = "CSV " + sale.id() + ": " + actual;
             if (hasExpected) {
                 printResult(name + " (expected " + expected.get(i) + ")", actual.equals(expected.get(i)));
@@ -187,7 +182,7 @@ public class SelfCheck {
             }
         }
         System.out.println("Топ: " + saleIds(top));
-        System.out.println("По регионам: " + saleIds(regional));
+        System.out.println("Выше среднего: " + SERVICE.countAboveAverage(sales));
         System.out.println("Максимум: " + SERVICE.maxSale(sales).map(Sale::id).orElse("нет продаж"));
         System.out.println("Суммы по менеджерам: " + SERVICE.totalsByManager(sales));
         System.out.println("Среднее по Moscow: " + SERVICE.averageByRegion(sales, "Moscow"));
@@ -196,7 +191,7 @@ public class SelfCheck {
     private void runInteractive() {
         List<Sale> sales = new ArrayList<>();
         System.out.println("Введите id;manager;region;amount");
-        System.out.println("Команды: top [min limit], max, totals, average REGION, regions, exit");
+        System.out.println("Команды: top [min limit], max, totals, average REGION, above, exit");
 
         try (Scanner input = new Scanner(System.in)) {
             while (input.hasNextLine()) {
@@ -229,7 +224,7 @@ public class SelfCheck {
         switch (words[0]) {
             case "top":
                 if (words.length == 1) {
-                    System.out.println("Топ: " + saleIds(SERVICE.topSales(sales, LARGE_SALE_MIN, 3)));
+                    System.out.println("Топ: " + saleIds(SERVICE.topSales(sales, 3)));
                 } else if (words.length == 3) {
                     double min = parseNumber(words[1]);
                     int limit = Integer.parseInt(words[2]);
@@ -252,8 +247,8 @@ public class SelfCheck {
                 String region = words.length == 2 ? words[1] : words[1] + " " + words[2];
                 System.out.println("Среднее по " + region + ": " + SERVICE.averageByRegion(sales, region));
                 break;
-            case "regions":
-                System.out.println("По регионам: " + saleIds(SERVICE.sortByRegionThenAmount(sales)));
+            case "above":
+                System.out.println("Выше среднего: " + SERVICE.countAboveAverage(sales));
                 break;
             default:
                 throw new IllegalArgumentException("Введите продажу или команду из списка");

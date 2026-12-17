@@ -9,6 +9,7 @@ public class OrderCalculator {
     public static final int MAX_QUANTITY = 10000;
     public static final double MAX_PRICE = 5000000;
     public static final double MAX_DISCOUNT = 30;
+    public static final double VAT_RATE = 25;
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
@@ -20,11 +21,11 @@ public class OrderCalculator {
             double price = readDouble(scanner);
             System.out.print("Скидка в процентах: ");
             double discount = readDouble(scanner);
-            System.out.print("Ставка НДС в процентах: ");
-            double vatRate = readDouble(scanner);
+            double vatRate = VAT_RATE;
+            System.out.println("Ставка НДС: " + vatRate + "%");
 
             // calculateTotal сначала проверяет введённые значения.
-            double total = calculateTotal(quantity, price, discount, vatRate);
+            double total = calculateTotal(quantity, price, discount);
             double base = calculateBase(quantity, price);
             double afterDiscount = applyDiscount(base, discount);
             double vat = calculateVat(afterDiscount, vatRate);
@@ -75,6 +76,10 @@ public class OrderCalculator {
 
     public static double calculateVat(double afterDiscount, double vatRate) {
         return roundMoney(afterDiscount * vatRate / 100);
+    }
+
+    public static double calculateTotal(int quantity, double price, double discount) {
+        return calculateTotal(quantity, price, discount, VAT_RATE);
     }
 
     public static double calculateTotal(int quantity, double price, double discount, double vatRate) {

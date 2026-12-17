@@ -1,7 +1,5 @@
 package ru.edu.pr07;
 
-import java.util.List;
-
 public class DeliveryService {
     private final DeliveryPolicyFactory factory;
 
@@ -20,14 +18,7 @@ public class DeliveryService {
         return policy.calculateCost(req);
     }
 
-    public static double addAverageCost(DeliveryService service, List<DeliveryRequest> requests) {
-        if (requests.isEmpty()) {
-            return 0.0;
-        }
-        double total = 0.0;
-        for (DeliveryRequest req : requests) {
-            total += service.calculate(req);
-        }
-        return total / requests.size();
+    public boolean addStandardAvailable(DeliveryRequest req) {
+        return req != null && factory.get(DeliveryType.STANDARD).supports(req);
     }
 }

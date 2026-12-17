@@ -4,12 +4,12 @@ digraph Activity {
     edge [fontname="Times New Roman", fontsize=12, color="#555555"];
 
     start [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
-    input [label="Получить список продаж, порог min и лимит", shape=parallelogram];
+    input [label="Получить список продаж, порог min и лимит\nПо умолчанию min = 250000", shape=parallelogram];
     limit [label="Лимит меньше нуля?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
     error [label="Сообщить об ошибке лимита", fillcolor="#FCE4D6", color="#C65911"];
     stream [label="Сформировать поток продаж"];
     filter [label="Оставить продажи с суммой не ниже min"];
-    sort [label="Упорядочить по сумме по убыванию\nПри равенстве сравнить регионы по возрастанию"];
+    sort [label="Упорядочить по сумме по убыванию"];
     collect [label="Взять до limit продаж и собрать новый список"];
     found [label="В списке есть продажи?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
     result [label="Вернуть найденные продажи"];

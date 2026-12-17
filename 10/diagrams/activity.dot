@@ -11,7 +11,7 @@ digraph G {
     supports [label="policy.supports(req)?", shape=diamond, fillcolor="#FFF2CC"];
     reject [label="Выбросить IllegalArgumentException\nweight or distance exceeds limit", fillcolor="#FCE4D6"];
     cost [label="Вызвать policy.calculateCost(req)\nполиморфно"];
-    standard [label="STANDARD (вариант 5А)\nmax(700, расстояние × 50)"];
+    standard [label="STANDARD (вариант 19А)\nmax(300, расстояние × 50)"];
     express [label="EXPRESS\nmax(1000, расстояние × 100) + сумма × 0,01"];
     pickup [label="PICKUP\n0"];
     drone [label="DRONE\nрасстояние × 200"];

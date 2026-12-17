@@ -7,12 +7,17 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class SalesAnalyticsService {
+    public static final double LARGE_SALE_MIN = 250_000;
+
+    public List<Sale> topSales(List<Sale> sales, int limit) {
+        return topSales(sales, LARGE_SALE_MIN, limit);
+    }
+
     public List<Sale> topSales(List<Sale> sales, double min, int limit) {
         if (limit < 0) {
             throw new IllegalArgumentException("Лимит должен быть неотрицательным");
         }
-        Comparator<Sale> order = Comparator.comparingDouble(Sale::amount).reversed()
-                .thenComparing(Sale::region);
+        Comparator<Sale> order = Comparator.comparingDouble(Sale::amount).reversed();
         return sales.stream()
                 .filter(sale -> sale.amount() >= min)
                 .sorted(order)
@@ -37,11 +42,8 @@ public class SalesAnalyticsService {
                 .orElse(0.0);
     }
 
-    public List<Sale> sortByRegionThenAmount(List<Sale> sales) {
-        Comparator<Sale> order = Comparator.comparing(Sale::region)
-                .thenComparing(Comparator.comparingDouble(Sale::amount).reversed());
-        return sales.stream()
-                .sorted(order)
-                .collect(Collectors.toList());
+    public long countAboveAverage(List<Sale> sales) {
+        double average = sales.stream().mapToDouble(Sale::amount).average().orElse(0.0);
+        return sales.stream().filter(sale -> sale.amount() > average).count();
     }
 }

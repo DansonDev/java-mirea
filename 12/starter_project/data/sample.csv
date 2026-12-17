@@ -1,11 +1,9 @@
 id;manager;region;amount;expected
-S1;Ivanov;Moscow;150000;3,5
-S2;Petrova;SPb;92000;4,6
-S3;Ivanov;Moscow;240000;1,4
-S4;Lee;Kazan;45000;0,3
-# На одинаковой сумме Kazan идёт перед Moscow
-
-S5;Petrova;Kazan;150000;2,1
-S6;Lee;Kazan;50000;5,2
-S7;Ivanov;Ufa;49999;0,7
-S8;Lee;Ufa;40000;0,8
+S1;Ivanov;Moscow;250000;3
+S2;Petrova;SPb;92000;0
+S3;Ivanov;Moscow;310000;1
+S4;Lee;Kazan;45000;0
+S5;Petrova;Kazan;250001;2
+S6;Lee;Kazan;50000;0
+S7;Ivanov;Ufa;249999;0
+S8;Lee;Ufa;40000;0

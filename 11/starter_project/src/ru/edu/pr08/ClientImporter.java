@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.EnumMap;
+import java.util.Map;
 
 public class ClientImporter {
     private final ClientCsvParser parser = new ClientCsvParser();
@@ -13,6 +15,15 @@ public class ClientImporter {
 
     public ClientImporter(ClientRepository repository) {
         this.repository = repository;
+    }
+
+    public static Map<ClientSource, Integer> addSourceCount(ImportResult r) {
+        Map<ClientSource, Integer> counts = new EnumMap<>(ClientSource.class);
+        for (Client client : r.clients()) {
+            ClientSource source = client.source();
+            counts.put(source, counts.getOrDefault(source, 0) + 1);
+        }
+        return counts;
     }
 
     public ImportResult importFile(Path path) throws IOException {
@@ -35,8 +46,10 @@ public class ClientImporter {
                     if (repository.findByInn(draft.inn()) != null) {
                         throw new IllegalArgumentException("дубликат ИНН " + draft.inn());
                     }
-                    repository.save(new Client(draft.inn(), draft.name(), draft.email()));
-                    result.addAccepted();
+                    Client client = new Client(draft.inn(), draft.name(), draft.email(),
+                            ClientSource.valueOf(draft.source()));
+                    repository.save(client);
+                    result.addAccepted(client);
                 } catch (IllegalArgumentException e) {
                     result.addError(new ImportError(lineNumber, e.getMessage()));
                 }

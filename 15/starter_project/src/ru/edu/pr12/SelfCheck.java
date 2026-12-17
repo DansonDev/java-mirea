@@ -128,16 +128,35 @@ public class SelfCheck {
         check("CSV type", process("FAX;user;hello").details(), "invalid type");
     }
 
+    private int discordCount;
+
+    public int addDiscordCount(NotificationResult r) {
+        if (r.success() && "discord".equals(r.details())) {
+            discordCount++;
+        }
+        return discordCount;
+    }
+
     private static void runVariant() {
-        EmailChannel email = new EmailChannel();
-        check("A test.ru", email.supports(request(ChannelType.EMAIL, "user@test.ru")), true);
-        check("A edu.org", email.supports(request(ChannelType.EMAIL, "user@edu.org")), true);
-        check("A other.ru", email.supports(request(ChannelType.EMAIL, "user@other.ru")), false);
-        check("A subdomain", email.supports(request(ChannelType.EMAIL, "user@sub.example.com")), false);
-        check("B user@example.com", email.addEmailDomain("user@example.com"), "example.com");
-        check("B user", "[" + email.addEmailDomain("user") + "]", "[]");
-        check("B user@other.ru", email.addEmailDomain("user@other.ru"), "other.ru");
-        check("B two @", "[" + email.addEmailDomain("a@@test.ru") + "]", "[]");
+        NotificationChannel channel = FACTORY.get(ChannelType.DISCORD);
+        NotificationRequest first = request(ChannelType.DISCORD, "https://discord.com/api/webhooks/demo");
+        NotificationRequest other = request(ChannelType.DISCORD, "https://example.com/api/webhooks/demo");
+        NotificationResult sent = SERVICE.notify(first);
+        NotificationResult rejected = SERVICE.notify(other);
+        check("A factory", channel.getClass(), DiscordChannel.class);
+        check("A Discord URL", sent, new NotificationResult(true, "discord"));
+        check("A other HTTPS", rejected, new NotificationResult(false, "invalid recipient"));
+        check("A empty URL", channel.supports(request(ChannelType.DISCORD, "")), false);
+
+        SelfCheck batch = new SelfCheck();
+        batch.addDiscordCount(SERVICE.notify(request(ChannelType.EMAIL, "user@other.ru")));
+        batch.addDiscordCount(SERVICE.notify(request(ChannelType.SMS, "+79990000000")));
+        NotificationResult internal = SERVICE.notify(request(ChannelType.INTERNAL, "u-100"));
+        check("B base", batch.addDiscordCount(internal), 0);
+        check("B first", batch.addDiscordCount(sent), 1);
+        check("B rejected", batch.addDiscordCount(rejected), 1);
+        NotificationRequest second = request(ChannelType.DISCORD, "https://discord.com/api/webhooks/test");
+        check("B second", batch.addDiscordCount(SERVICE.notify(second)), 2);
     }
 
     private static NotificationResult process(String line) {

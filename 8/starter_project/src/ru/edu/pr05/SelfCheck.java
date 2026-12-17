@@ -47,39 +47,35 @@ public class SelfCheck {
                 "STATUS", "SKIP:start must be <= end");
         passed &= check("05 Конструктор: start позже end", "T-05", END, START,
                 "STATUS", "SKIP:start must be <= end");
-        passed &= check("06 submit из DRAFT", "SUBMIT", "OK:status=SUBMITTED");
-        passed &= check("07 Повторный submit", "SUBMIT,SUBMIT", "ERROR:IllegalStateException");
-        passed &= check("08 approve из SUBMITTED", "SUBMIT,APPROVE", "OK:status=APPROVED");
+        passed &= check("06 submit из DRAFT", "SUBMIT 2026-10-09", "OK:status=SUBMITTED");
+        passed &= check("07 Повторный submit", "SUBMIT 2026-10-09,SUBMIT 2026-10-09", "ERROR:IllegalStateException");
+        passed &= check("08 approve из SUBMITTED", "SUBMIT 2026-10-09,APPROVE", "OK:status=APPROVED");
         passed &= check("09 approve из DRAFT", "APPROVE", "ERROR:IllegalStateException");
         passed &= check("10 reject: причина из 10 символов",
-                "SUBMIT,REJECT " + VALID_REASON, "OK:status=REJECTED");
+                "SUBMIT 2026-10-09,REJECT " + VALID_REASON, "OK:status=REJECTED");
         passed &= check("11 reject: причина из 3 символов",
-                "SUBMIT,REJECT Нет", "ERROR:IllegalArgumentException");
+                "SUBMIT 2026-10-09,REJECT Нет", "ERROR:IllegalArgumentException");
         passed &= check("12 reject из DRAFT", "REJECT " + VALID_REASON, "ERROR:IllegalStateException");
         passed &= check("13 cancel из DRAFT", "CANCEL", "OK:status=CANCELLED");
-        passed &= check("14 cancel из COMPLETED", "SUBMIT,APPROVE,COMPLETE " + END + ",CANCEL",
+        passed &= check("14 cancel из COMPLETED", "SUBMIT 2026-10-09,APPROVE,COMPLETE " + END + ",CANCEL",
                 "ERROR:IllegalStateException");
-        passed &= check("15 complete в дату окончания", "SUBMIT,APPROVE,COMPLETE " + END,
+        passed &= check("15 complete в дату окончания", "SUBMIT 2026-10-09,APPROVE,COMPLETE " + END,
                 "OK:status=COMPLETED");
-        passed &= check("16 complete из SUBMITTED", "SUBMIT,COMPLETE " + END,
+        passed &= check("16 complete из SUBMITTED", "SUBMIT 2026-10-09,COMPLETE " + END,
                 "ERROR:IllegalStateException");
         passed &= check("17 complete за день до окончания",
-                "SUBMIT,APPROVE,COMPLETE " + END.minusDays(1), "ERROR:IllegalStateException");
+                "SUBMIT 2026-10-09,APPROVE,COMPLETE " + END.minusDays(1), "ERROR:IllegalStateException");
         passed &= check("18 getRejectionReason после reject",
-                "SUBMIT,REJECT Документы не приложены,REASON", "OK:reason=Документы не приложены");
+                "SUBMIT 2026-10-09,REJECT Документы не приложены,REASON", "OK:reason=Документы не приложены");
         return passed;
     }
 
     private static boolean runVariantChecks() {
-        LocalDate nextDay = START.plusDays(1);
-        boolean passed = check("19 Часть А: даты равны", "V-01", START, START,
-                "SUBMIT", "ERROR:IllegalStateException");
-        passed &= check("20 Часть А: разница ровно один день", "V-02", START, nextDay,
-                "SUBMIT", "OK:status=SUBMITTED");
-        passed &= check("21 Часть Б: даты равны", "V-03", START, START,
-                "MIN-DURATION", "OK:minDuration=false");
-        passed &= check("22 Часть Б: разница ровно один день", "V-04", START, nextDay,
-                "MIN-DURATION", "OK:minDuration=true");
+        boolean passed = check("19А Суббота", "SUBMIT 2026-10-10", "ERROR:IllegalStateException");
+        passed &= check("19А Воскресенье", "SUBMIT 2026-10-11", "ERROR:IllegalStateException");
+        passed &= check("19А Пятница", "V-03", START, START, "SUBMIT 2026-10-09", "OK:status=SUBMITTED");
+        passed &= check("19Б Понедельник", "WEEKDAY 2026-10-12", "OK:weekday=true");
+        passed &= check("19Б Воскресенье", "WEEKDAY 2026-10-11", "OK:weekday=false");
         return passed;
     }
 
@@ -171,7 +167,8 @@ public class SelfCheck {
         String argument = parts.length == 2 ? parts[1] : null;
         switch (parts[0].toUpperCase(Locale.ROOT)) {
             case "SUBMIT":
-                trip.submit();
+                if (argument == null) trip.submit();
+                else trip.submit(LocalDate.parse(argument));
                 break;
             case "APPROVE":
                 trip.approve();
@@ -189,8 +186,8 @@ public class SelfCheck {
                 break;
             case "REASON":
                 return "OK:reason=" + trip.getRejectionReason();
-            case "MIN-DURATION":
-                return "OK:minDuration=" + BusinessTrip.addMinDuration(trip);
+            case "WEEKDAY":
+                return "OK:weekday=" + BusinessTrip.addIsWeekday(parseDate(argument == null ? "" : argument));
             default:
                 throw new IllegalArgumentException("Неизвестная команда: " + parts[0]);
         }
@@ -200,8 +197,8 @@ public class SelfCheck {
     private static void runInteractive() {
         BusinessTripService service = new BusinessTripService();
         BusinessTrip currentTrip = null;
-        System.out.println("create ID YYYY-MM-DD YYYY-MM-DD | submit | approve | reject ПРИЧИНА");
-        System.out.println("cancel | complete [YYYY-MM-DD] | status | reason | min-duration | find СТАТУС | exit");
+        System.out.println("create ID YYYY-MM-DD YYYY-MM-DD | submit [YYYY-MM-DD] | approve | reject ПРИЧИНА");
+        System.out.println("cancel | complete [YYYY-MM-DD] | status | reason | weekday YYYY-MM-DD | find СТАТУС | exit");
         try (Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8.name())) {
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine().strip();

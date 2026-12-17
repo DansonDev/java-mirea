@@ -12,7 +12,7 @@ digraph Activity {
     {rank=same; SUBMITTED; REJECTED}
 
     start -> DRAFT [label="данные корректны"];
-    DRAFT -> SUBMITTED [label="submit()\nend > start (вариант 5)"];
+    DRAFT -> SUBMITTED [label="submit()\nБудний день отправки"];
     SUBMITTED -> APPROVED [label="approve()"];
     SUBMITTED -> REJECTED [label="reject(reason)\nнепустая причина, длина ≥ 10"];
     DRAFT -> CANCELLED [label="cancel()"];

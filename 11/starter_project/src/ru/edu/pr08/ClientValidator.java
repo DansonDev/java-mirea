@@ -2,12 +2,8 @@ package ru.edu.pr08;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class ClientValidator {
-    private static final List<String> ALLOWED_DOMAINS =
-            List.of("gmail.com", "mail.ru", "yandex.ru");
-
     public List<String> validate(ClientDraft draft) {
         List<String> errors = new ArrayList<>();
         String inn = draft.inn();
@@ -21,29 +17,21 @@ public class ClientValidator {
         }
 
         String email = draft.email();
-        String domain = addEmailDomain(email);
-        if (domain.isEmpty()) {
+        if (email == null || email.indexOf('@') <= 0 || email.endsWith("@")
+                || email.indexOf('@') != email.lastIndexOf('@')
+                || email.chars().anyMatch(Character::isWhitespace)) {
             errors.add(emailError(email));
-        } else if (!ALLOWED_DOMAINS.contains(domain.toLowerCase(Locale.ROOT))) {
-            errors.add("домен email не в белом списке");
         }
-        return errors;
-    }
-
-    public String addEmailDomain(String email) {
-        if (email == null) {
-            return "";
-        }
-        int at = email.indexOf('@');
-        if (at <= 0 || at == email.length() - 1 || at != email.lastIndexOf('@')) {
-            return "";
-        }
-        for (int i = 0; i < email.length(); i++) {
-            if (Character.isWhitespace(email.charAt(i))) {
-                return "";
+        if (draft.source() == null || draft.source().isBlank()) {
+            errors.add("источник обязателен");
+        } else {
+            try {
+                ClientSource.valueOf(draft.source());
+            } catch (IllegalArgumentException e) {
+                errors.add("неизвестный источник");
             }
         }
-        return email.substring(at + 1);
+        return errors;
     }
 
     private String emailError(String email) {

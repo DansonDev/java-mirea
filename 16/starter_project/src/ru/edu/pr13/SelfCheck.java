@@ -148,32 +148,32 @@ public class SelfCheck {
     }
 
     private static void variant() {
-        BatchResult clean = BATCH.processAll(List.of(D1), 2);
-        check(clean.successCount() == 1 && clean.errors().isEmpty() && clean.addRetryCount(clean) == 0,
-                "A1 Успех сразу, повторов 0");
+        BatchResult normal = BATCH.processAll(List.of(D1, D2), 2);
+        check(normal.successCount() == 2 && BATCH.lastExecutor().isTerminated()
+                && normal.isShutdown(), "A1 Успех, пул закрыт");
+        checkMainFailure();
+        checkInterruption();
 
-        AtomicInteger calls = new AtomicInteger();
-        DocumentProcessor unstable = new DocumentProcessor() {
-            @Override
-            public ProcessingResult process(Document doc) {
-                if (calls.incrementAndGet() == 1) {
-                    throw new IllegalStateException("Временный сбой");
-                }
-                return super.process(doc);
-            }
-        };
-        BatchResult recovered = new BatchProcessor(unstable).processAll(List.of(D1), 2);
-        check(calls.get() == 2 && recovered.successCount() == 1 && recovered.errors().isEmpty()
-                && recovered.addRetryCount(recovered) == 1, "A2 Успех со второй попытки");
+        BatchResult reader = new BatchResult();
+        check(reader.addShutdownCheckCount(normal) == 1 && normal.isShutdown()
+                && reader.addShutdownCheckCount(reader) == 0, "Б1 Два документа, проверок 1");
 
-        BatchResult failed = BATCH.processAll(List.of(BAD, D3), 2);
-        check(failed.successCount() == 1 && failed.errors().size() == 1
-                && failed.errors().get("D2").contains("Отрицательный"), "A3 Ошибка D2, успех D3");
-        check(failed.addRetryCount(clean) == 0, "Б1 Без ошибок, повторов 0");
-        check(clean.addRetryCount(failed) == 1, "Б2 Одна ошибка, повторов 1");
-        BatchResult two = BATCH.processAll(List.of(BAD, UNKNOWN), 2);
-        check(two.addRetryCount(two) == 2 && two.errors().size() == 2, "Б3 Две ошибки, повторов 2");
+        BatchResult empty = BATCH.processAll(List.of(), 1);
+        check(empty.addShutdownCheckCount(empty) == 1 && empty.isShutdown()
+                && empty.successCount() == 0, "Б2 Пустая партия, проверок 1");
+
+        BatchResult mixed = BATCH.processAll(List.of(D1, BAD, D3), 2);
+        check(mixed.addShutdownCheckCount(mixed) == 1 && mixed.isShutdown()
+                && mixed.successCount() == 2 && mixed.errors().containsKey("D2")
+                && normal.addShutdownCheckCount(normal) == 1, "Б3 Ошибка D2, проверок 1");
     }
+
+    private static void showShutdown(BatchResult r) {
+        System.out.println("Проверок закрытия " + r.addShutdownCheckCount(r)
+                + ", isShutdown = " + r.isShutdown());
+    }
+
+    // Данные для сравнения последовательной и параллельной обработки.
 
     private static List<Document> hundred() {
         List<Document> docs = new ArrayList<>();
@@ -223,18 +223,18 @@ public class SelfCheck {
             }
             case 4, 5 -> tasks();
             case 6 -> limit();
-            case 7, 20 -> {
+            case 7 -> {
                 BatchResult r = new BatchResult();
                 r.registerSuccess(PROCESSOR.process(D1));
                 r.registerSuccess(PROCESSOR.process(D2));
                 r.registerSuccess(PROCESSOR.process(D3));
-                if (number == 20) {
-                    r.registerRetry();
-                    r.registerError("D4", "Размер");
-                    r.registerRetry();
-                    r.registerError("D5", "Тип");
-                }
+                System.out.println("Успехов " + r.successCount() + ", суммы " + r.checksums());
+            }
+            case 20 -> {
+                BatchResult r = BATCH.processAll(List.of(D1, BAD, D3, D4, UNKNOWN), 2);
                 show(r);
+                check(r.isShutdown() && r.addShutdownCheckCount(r) == 1,
+                        "Закрытие проверено один раз на всю партию");
             }
             case 8 -> test(5);
             case 9 -> test(6);
@@ -293,6 +293,8 @@ public class SelfCheck {
                     int current = active.incrementAndGet();
                     peak.accumulateAndGet(current, Math::max);
                     try {
+                        System.out.println(Thread.currentThread().getName() + " взял " + doc.id()
+                                + ", активных при старте: " + current);
                         Thread.sleep(30);
                         return PROCESSOR.process(doc);
                     } finally {
@@ -300,10 +302,13 @@ public class SelfCheck {
                     }
                 }));
             }
+            int completed = 0;
             for (Future<ProcessingResult> future : futures) {
                 System.out.println(future.get());
+                completed++;
             }
-            check(peak.get() <= 2 && active.get() == 0, "Выполнено 4, максимум " + peak.get());
+            check(completed == 4 && peak.get() <= 2 && active.get() == 0,
+                    "Выполнено " + completed + ", максимум " + peak.get() + ", осталось " + active.get());
         } finally {
             pool.shutdown();
             pool.awaitTermination(5, TimeUnit.SECONDS);
@@ -362,8 +367,8 @@ public class SelfCheck {
     }
 
     private static void show(BatchResult r) {
-        System.out.println("Успехов " + r.successCount() + ", ошибок " + r.errors().size()
-                + ", повторов " + r.addRetryCount(r));
+        System.out.println("Успехов " + r.successCount() + ", ошибок " + r.errors().size());
+        showShutdown(r);
         System.out.println("Суммы " + new TreeMap<>(r.checksums()));
         System.out.println("Ошибки " + new TreeMap<>(r.errors()));
     }
@@ -431,6 +436,61 @@ public class SelfCheck {
             } catch (IllegalArgumentException e) {
                 System.out.println("Ошибка: " + e.getMessage());
             }
+        }
+    }
+
+    private static void checkMainFailure() {
+        List<Document> broken = new java.util.AbstractList<>() {
+            @Override
+            public int size() {
+                return 2;
+            }
+
+            @Override
+            public Document get(int index) {
+                if (index == 0) {
+                    return D1;
+                }
+                throw new IllegalStateException("Сбой чтения списка");
+            }
+        };
+        BatchProcessor batch = new BatchProcessor(PROCESSOR);
+        try {
+            batch.processAll(broken, 2);
+            throw new AssertionError("Ожидался сбой в основном потоке");
+        } catch (IllegalStateException e) {
+            BatchResult r = batch.lastResult();
+            check("Сбой чтения списка".equals(e.getMessage()) && batch.lastExecutor().isTerminated()
+                    && r.isShutdown() && r.addShutdownCheckCount(r) == 1,
+                    "A2 Сбой списка, пул закрыт, проверок 1");
+        }
+    }
+
+    private static void checkInterruption() {
+        CountDownLatch gate = new CountDownLatch(1);
+        BatchProcessor batch = new BatchProcessor(new DocumentProcessor() {
+            @Override
+            public ProcessingResult process(Document doc) {
+                try {
+                    gate.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return super.process(doc);
+            }
+        });
+        Thread.currentThread().interrupt();
+        try {
+            batch.processAll(List.of(D1), 1);
+            throw new AssertionError("Ожидалось прерывание");
+        } catch (IllegalStateException e) {
+            BatchResult r = batch.lastResult();
+            check(e.getCause() instanceof InterruptedException && Thread.currentThread().isInterrupted()
+                    && batch.lastExecutor().isShutdown() && r.isShutdown()
+                    && r.addShutdownCheckCount(r) == 1, "A3 Флаг восстановлен, пул закрыт");
+        } finally {
+            gate.countDown();
+            Thread.interrupted(); // Снимаем тестовый флаг перед следующей проверкой.
         }
     }
 }

@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.Objects;
 
 public class Order {
-    // Вариант 5: лимит суммы заказа 30 тысяч рублей.
-    public static final double MAX_TOTAL = 30_000;
     private final Employee employee;
     private final List<OrderItem> items = new ArrayList<>();
     private OrderStatus status = OrderStatus.DRAFT;
@@ -17,17 +15,19 @@ public class Order {
     }
 
     public void addProduct(Product product, int quantity) {
+        addProduct(product, quantity, "");
+    }
+
+    public void addProduct(Product product, int quantity, String comment) {
         checkDraft();
-        OrderItem newItem = new OrderItem(product, quantity);
+        OrderItem newItem = new OrderItem(product, quantity, comment);
         for (OrderItem item : items) {
             if (item.getProduct().getId().equals(product.getId())) {
                 // При повторе сохраняется цена уже добавленного товара.
-                checkTotalLimit(item.getProduct().getPrice() * quantity);
                 item.increase(quantity);
                 return;
             }
         }
-        checkTotalLimit(newItem.getLineTotal());
         items.add(newItem);
     }
 
@@ -65,7 +65,7 @@ public class Order {
         // Копируем и позиции: через геттер нельзя изменить количество в заказе.
         List<OrderItem> copy = new ArrayList<>();
         for (OrderItem item : items) {
-            copy.add(new OrderItem(item.getProduct(), item.getQuantity()));
+            copy.add(new OrderItem(item.getProduct(), item.getQuantity(), item.getComment()));
         }
         return List.copyOf(copy);
     }
@@ -76,12 +76,6 @@ public class Order {
     private void checkDraft() {
         if (status == OrderStatus.CONFIRMED) {
             throw new IllegalStateException("order is confirmed");
-        }
-    }
-
-    private void checkTotalLimit(double addedSum) {
-        if (total() + addedSum > MAX_TOTAL) {
-            throw new IllegalArgumentException("order total must be <= " + MAX_TOTAL);
         }
     }
 }

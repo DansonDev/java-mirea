@@ -1,7 +1,6 @@
-SelfCheck
 PASS
-
-AdditionalChecks
+PASS: НДС 25% после скидки
+PASS: НДС 25% без скидки
 PASS: Обычный расчёт
 PASS: Нижняя цена
 PASS: Верхние границы
@@ -20,4 +19,4 @@ PASS: Скидка 30.01
 PASS: Скидка 30
 PASS: NaN
 PASS: Infinity
-Все проверки пройдены: 18
+Все проверки пройдены: 20

@@ -1,6 +1,7 @@
 package ru.edu.pr05;
 
 import java.time.LocalDate;
+import java.time.DayOfWeek;
 
 public class BusinessTrip {
     private static final int MIN_REJECTION_LENGTH = 10;
@@ -24,9 +25,13 @@ public class BusinessTrip {
     }
 
     public void submit() {
+        submit(LocalDate.now());
+    }
+
+    public void submit(LocalDate today) {
         requireStatus(TripStatus.DRAFT, TripStatus.SUBMITTED);
-        if (!addMinDuration(this)) {
-            throw new IllegalStateException("Дата окончания должна быть минимум на один день позже даты начала");
+        if (!addIsWeekday(today)) {
+            throw new IllegalStateException("Отправить заявку можно только в будний день");
         }
         status = TripStatus.SUBMITTED;
     }
@@ -65,8 +70,10 @@ public class BusinessTrip {
         status = TripStatus.COMPLETED;
     }
 
-    public static boolean addMinDuration(BusinessTrip trip) {
-        return trip.getEnd().isAfter(trip.getStart());
+    public static boolean addIsWeekday(LocalDate date) {
+        if (date == null) throw new IllegalArgumentException("date is null");
+        DayOfWeek day = date.getDayOfWeek();
+        return day != DayOfWeek.SATURDAY && day != DayOfWeek.SUNDAY;
     }
 
     private void requireStatus(TripStatus required, TripStatus next) {

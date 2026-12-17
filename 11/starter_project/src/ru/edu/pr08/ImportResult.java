@@ -4,11 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ImportResult {
-    private int accepted;
+    private final List<Client> clients = new ArrayList<>();
     private final List<ImportError> errors = new ArrayList<>();
 
-    public void addAccepted() {
-        accepted++;
+    public void addAccepted(Client client) {
+        clients.add(client);
+    }
+
+    public List<Client> clients() {
+        return List.copyOf(clients);
     }
 
     public void addError(ImportError error) {
@@ -16,7 +20,7 @@ public class ImportResult {
     }
 
     public int accepted() {
-        return accepted;
+        return clients.size();
     }
 
     public int rejected() {

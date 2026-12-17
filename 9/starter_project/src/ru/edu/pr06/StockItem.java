@@ -4,9 +4,18 @@ public class StockItem {
     private final String code;
     private final String name;
     private final Category category;
+    private final String supplier;
     private int quantity;
 
     public StockItem(String code, String name, Category category, int quantity) {
+        this(code, name, category, quantity, "Не указан");
+    }
+
+    public StockItem(String code, String name, Category category, int quantity, String supplier) {
+        if (supplier == null || supplier.isBlank()) {
+            throw new IllegalArgumentException("supplier is blank");
+        }
+        this.supplier = supplier;
         if (code == null || code.isBlank()) {
             throw new IllegalArgumentException("code is blank");
         }
@@ -55,6 +64,10 @@ public class StockItem {
 
     public Category getCategory() {
         return category;
+    }
+
+    public String getSupplier() {
+        return supplier;
     }
 
     public int getQuantity() {

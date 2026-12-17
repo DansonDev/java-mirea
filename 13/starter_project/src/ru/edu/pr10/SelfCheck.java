@@ -60,7 +60,7 @@ public class SelfCheck {
 
     private static void baseChecks() {
         BookingRepository repo = new BookingRepository();
-        BookingService service = new BookingService(repo, 8);
+        BookingService service = new BookingService(repo, 0);
         LocalDateTime ten = DAY.atTime(10, 0);
         LocalDateTime eleven = DAY.atTime(11, 0);
         LocalDateTime noon = DAY.atTime(12, 0);
@@ -83,7 +83,7 @@ public class SelfCheck {
         check("09 12:00–13:00 свободна = " + free + ", записей " + before + " -> " + after, free && before == after);
 
         repo = new BookingRepository();
-        BookingService base = new BookingService(repo, 8);
+        BookingService base = new BookingService(repo, 0);
         Booking first = base.book("B-01", "R1", ten, eleven, NOW);
         List<Booking> saved = repo.findByRoom("R1");
         check("10 book " + first.id() + ", записей 0 -> " + saved.size(), saved.size() == 1 && saved.get(0) == first);
@@ -105,7 +105,7 @@ public class SelfCheck {
     }
 
     private static void extraChecks() {
-        BookingService base = new BookingService(new BookingRepository(), 8);
+        BookingService base = new BookingService(new BookingRepository(), 0);
         LocalDateTime t = DAY.atTime(13, 0);
         rejected("14:00–13:00", "R1", () -> base.book("X", "R1", t.plusHours(1), t, NOW));
         rejected("13:00–22:01", "R2", () -> base.book("X", "R1", t, t.plusMinutes(541), NOW));
@@ -120,23 +120,29 @@ public class SelfCheck {
     private static void variantChecks() {
         BookingRepository repo = new BookingRepository();
         BookingService service = new BookingService(repo);
-        LocalDateTime end = DAY.atTime(19, 0);
-        Booking longBooking = service.book("L", "R2", NOW, end, NOW);
-        check("А1 09:00–19:00 = 600 мин", longBooking.duration().toMinutes() == 600);
-        rejected("А2 09:00–19:01", "R2", () -> service.book("X", "R2", NOW, end.plusMinutes(1), NOW));
-        rejected("А3 10 ч и 1 с", "R2", () -> service.book("X", "R2", NOW, end.plusSeconds(1), NOW));
-        check("А4 9 ч OK", service.book("Y", "R3", NOW, NOW.plusHours(9), NOW) != null);
+        LocalDateTime eleven = DAY.atTime(11, 0);
+        LocalDateTime noon = DAY.atTime(12, 0);
+        LocalDateTime one = DAY.atTime(13, 0);
+        service.book("A", "R1", eleven, noon, NOW);
+        rejected("А1 касание в 12:00", "R3", () -> service.book("X", "R1", noon, one, NOW));
+        rejected("А2 12:15–13:00", "R3", () -> service.book("X", "R1", noon.plusMinutes(15), one, NOW));
+        check("А3 12:20–13:00 OK", service.book("B", "R1", noon.plusMinutes(20), one, NOW) != null);
+        rejected("А4 до встречи 19 мин", "R3", () -> service.book("X", "R1", NOW, eleven.minusMinutes(19), NOW));
+        check("А5 до встречи 20 мин OK", service.book("C", "R1", NOW, eleven.minusMinutes(20), NOW) != null);
+        check("А6 доступность и размер", !service.isAvailable("R1", one.plusMinutes(19), one.plusHours(1))
+                && service.isAvailable("R1", one.plusMinutes(20), one.plusHours(1))
+                && repo.findByRoom("R1").size() == 3);
 
-        BookingRepository data = new BookingRepository();
-        BookingService analysis = new BookingService(data);
-        check("Б1 пусто, пар 0", analysis.addConflictsCount() == 0);
-        data.save(new Booking("A", "R1", DAY.atTime(10, 0), DAY.atTime(11, 0)));
-        data.save(new Booking("B", "R1", DAY.atTime(11, 0), DAY.atTime(12, 0)));
-        data.save(new Booking("C", "R2", DAY.atTime(10, 0), DAY.atTime(12, 0)));
-        check("Б2 касание и другая комната, пар 0", analysis.addConflictsCount() == 0);
-        data.save(new Booking("D", "R1", DAY.atTime(10, 30), DAY.atTime(11, 30)));
-        int pairs = analysis.addConflictsCount();
-        check("Б3 A–D и B–D, пар " + pairs, pairs == 2 && data.findAll().size() == 4);
+        check("Б1 пустая комната = 0.0", service.addUtilization("R2", DAY) == 0.0);
+        service.book("D", "R2", eleven, noon, NOW);
+        service.book("E", "R1", DAY.atTime(23, 0), DAY.plusDays(1).atTime(1, 0), NOW);
+        double load = service.addUtilization("R1", DAY);
+        check("Б2 320 мин / 1440 = " + load, load == 320.0 / 1440);
+        check("Б3 следующий день = 0.0", service.addUtilization("R1", DAY.plusDays(1)) == 0.0);
+        for (int i = 0; i < 4; i++) {
+            repo.save(new Booking("Z" + i, "R3", NOW, NOW.plusHours(8)));
+        }
+        check("Б4 32 часа, предел 1.0", service.addUtilization("R3", DAY) == 1.0);
     }
 
     private static void interactive() {
@@ -166,7 +172,7 @@ public class SelfCheck {
                 throw new IllegalArgumentException("Неверный заголовок CSV");
             }
             BookingRepository repo = new BookingRepository();
-            BookingService service = base ? new BookingService(repo, 8) : new BookingService(repo);
+            BookingService service = base ? new BookingService(repo, 0) : new BookingService(repo);
             int ok = 0;
             int fail = 0;
             int errors = 0;

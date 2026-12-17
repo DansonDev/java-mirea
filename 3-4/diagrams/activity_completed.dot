@@ -1,11 +1,11 @@
 digraph Activity {
   graph [rankdir=TB]; node [shape=box, fontname="Arial"]; edge [fontname="Arial"];
   start [shape=circle,label=""]; end [shape=doublecircle,label=""];
-  input [label="Scanner.nextLine: quantity, price, discount, vatRate"];
-  a1 [label="A1: not empty/EOF; parse integers/decimals; finite;\nquantity 1..10000; price (0..5000000];\ndiscount 0..MAX_DISCOUNT(30); vatRate 0..100"];
+  input [label="Scanner.nextLine: quantity, price, discount (VAT_RATE = 25%)"];
+  a1 [label="A1: not empty/EOF; parse integers/decimals; finite;\nquantity 1..10000; price (0..5000000];\ndiscount 0..MAX_DISCOUNT(30); VAT_RATE = 25%"];
   valid [shape=diamond,label="Valid?"];
   base [label="base = round2(price * quantity)"];
-  a2 [label="A2: discountAmount = round2(base * discount / 100);\nnet = round2(base - discountAmount);\nvat = round2(net * vatRate / 100); total = round2(net + vat)"];
+  a2 [label="A2: discountAmount = round2(base * discount / 100);\nnet = round2(base - discountAmount);\nvat = round2(net * VAT_RATE / 100); total = round2(net + vat)"];
   output [label="printf: five amounts, %.2f rubles"];
   error [label="Print error reason; no total"];
   start -> input -> a1 -> valid; valid -> base [label="yes"]; valid -> error [label="no"];

@@ -9,12 +9,12 @@ digraph G {
     read [label="Прочитать следующую строку"];
     hasLine [label="Есть строка?", shape=diamond, fillcolor="#FFF2CC"];
     ignored [label="Пустая строка\nили комментарий?", shape=diamond, fillcolor="#FFF2CC"];
-    parse [label="Разделить строку по ;\nПроверить три поля и краевые пробелы"];
+    parse [label="Разделить строку по ;\nПроверить четыре поля и краевые пробелы"];
     format [label="Формат строки верен?", shape=diamond, fillcolor="#FFF2CC"];
-    validate [label="Проверить ИНН, имя, формат email\nи домен из белого списка"];
+    validate [label="Проверить ИНН, имя, формат email\nи источник клиента"];
     valid [label="Поля корректны?", shape=diamond, fillcolor="#FFF2CC"];
     duplicate [label="ИНН уже есть?", shape=diamond, fillcolor="#FFF2CC"];
-    save [label="Сохранить Client\nУвеличить accepted"];
+    save [label="Сохранить Client\nДобавить в список принятых"];
     error [label="Добавить ImportError\nс номером строки и причиной", fillcolor="#FCE4D6"];
     finish [label="Закрыть reader и вернуть ImportResult\naccepted, rejected, errors"];
     fail [label="Завершить импорт с IOException", fillcolor="#FCE4D6"];

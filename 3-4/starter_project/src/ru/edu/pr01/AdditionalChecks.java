@@ -4,6 +4,8 @@ public class AdditionalChecks {
     private static int passed = 0;
 
     public static void main(String[] args) {
+        check("НДС 25% после скидки", OrderCalculator.calculateTotal(10, 100, 10) == 1125);
+        check("НДС 25% без скидки", OrderCalculator.calculateTotal(1, 100, 0) == 125);
         check("Обычный расчёт", Math.abs(OrderCalculator.calculateTotal(10, 100, 10, 20) - 1080) < 0.001);
         check("Нижняя цена", Math.abs(OrderCalculator.calculateTotal(1, 0.01, 0, 20) - 0.01) < 0.001);
         check("Верхние границы", Math.abs(OrderCalculator.calculateTotal(10000, 5000000, 30, 20) - 42000000000.0) < 0.001);

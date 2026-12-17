@@ -5,8 +5,9 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class BatchResult {
+    private volatile boolean shutdown;
     private final AtomicInteger success = new AtomicInteger();
-    private final AtomicInteger retries = new AtomicInteger();
+    private final AtomicInteger shutdownChecks = new AtomicInteger();
     private final ConcurrentMap<String, Long> checksums = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, String> errors = new ConcurrentHashMap<>();
 
@@ -35,11 +36,16 @@ public class BatchResult {
         return checksums;
     }
 
-    public void registerRetry() {
-        retries.incrementAndGet();
+    public void registerShutdownCheck(boolean closed) {
+        shutdown = closed;
+        shutdownChecks.incrementAndGet();
     }
 
-    public int addRetryCount(BatchResult r) {
-        return r.retries.get();
+    public boolean isShutdown() {
+        return shutdown;
+    }
+
+    public int addShutdownCheckCount(BatchResult r) {
+        return r.shutdownChecks.get();
     }
 }

@@ -8,6 +8,6 @@ public class StandardCourierPolicy implements DeliveryPolicy {
 
     @Override
     public double calculateCost(DeliveryRequest req) {
-        return Math.max(700.0, req.distanceKm() * 50.0);
+        return Math.max(300.0, req.distanceKm() * 50.0);
     }
 }

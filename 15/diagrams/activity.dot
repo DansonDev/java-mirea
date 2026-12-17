@@ -8,7 +8,7 @@ n1 [label="Получить NotificationRequest",shape=parallelogram,fillcolor="
 n2 [label="Проверить запрос и type на null,\nrecipient и message на null и пустоту.\nПри ошибке сразу вернуть отказ."];
 n3 [label="Выбрать NotificationChannel через фабрику"];
 n4 [label="Канал поддерживает\nадресата?",shape=diamond,fillcolor="#FFF2CC",color="#BF9000"];
-a [label="EMAIL · Вариант 5\naddEmailDomain выделяет домен.\nsupports допускает только\nexample.com, test.ru и edu.org.",shape=note, fillcolor="#F7FBFF",fontsize=11];
+a [label="DISCORD · Вариант 19\nАдрес начинается с\nhttps://discord.com/api/webhooks/ ?",shape=note, fillcolor="#F7FBFF",fontsize=11];
 n5 [label="Вызвать send через интерфейс"];
 n6 [label="Вернуть NotificationResult\nвыбранного канала"];
 n7 [label="Вернуть NotificationResult\nfalse, invalid recipient",fillcolor="#FCE4D6",color="#C65911"];

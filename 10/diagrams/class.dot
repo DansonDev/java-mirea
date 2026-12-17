@@ -4,7 +4,7 @@ digraph C {
     edge [fontname="Arial", fontsize=9, color="#555555"];
 
     check [label="{SelfCheck|+ main(String[]): void\l}"];
-    service [label="{DeliveryService|- factory: DeliveryPolicyFactory\l|+ calculate(DeliveryRequest): double\l+ addAverageCost(DeliveryService, List\<DeliveryRequest\>): double (static)\l}"];
+    service [label="{DeliveryService|- factory: DeliveryPolicyFactory\l|+ calculate(DeliveryRequest): double\l+ addStandardAvailable(DeliveryRequest): boolean\l}"];
     factory [label="{DeliveryPolicyFactory|+ get(DeliveryType): DeliveryPolicy\l}"];
     policy [label="{«interface»\nDeliveryPolicy|+ supports(DeliveryRequest): boolean\l+ calculateCost(DeliveryRequest): double\l}", fillcolor="#E2F0D9"];
     standard [label="{StandardCourierPolicy|+ supports(DeliveryRequest): boolean\l+ calculateCost(DeliveryRequest): double\l}"];

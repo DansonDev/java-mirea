@@ -6,14 +6,14 @@ public class ClientCsvParser {
             return null;
         }
         String[] fields = line.split(";", -1);
-        if (fields.length != 3) {
-            throw new IllegalArgumentException("ожидается 3 поля");
+        if (fields.length != 4) {
+            throw new IllegalArgumentException("ожидается 4 поля");
         }
         for (String field : fields) {
             if (!field.equals(field.strip())) {
                 throw new IllegalArgumentException("пробелы по краям поля");
             }
         }
-        return new ClientDraft(fields[0], fields[1], fields[2]);
+        return new ClientDraft(fields[0], fields[1], fields[2], fields[3]);
     }
 }

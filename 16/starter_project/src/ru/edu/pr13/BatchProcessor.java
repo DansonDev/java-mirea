@@ -10,10 +10,10 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 public class BatchProcessor {
-    private static final int MAX_RETRIES = 1;
     private final DocumentProcessor processor;
     private final boolean clampPool;
     private ExecutorService lastExecutor;
+    private BatchResult lastResult;
 
     public BatchProcessor(DocumentProcessor p) {
         this(p, false);
@@ -28,6 +28,10 @@ public class BatchProcessor {
         return lastExecutor;
     }
 
+    BatchResult lastResult() {
+        return lastResult;
+    }
+
     public BatchResult processAll(List<Document> docs, int poolSize) {
         if (clampPool) {
             poolSize = Math.max(1, Math.min(poolSize, 8));
@@ -39,6 +43,7 @@ public class BatchProcessor {
         List<Future<ProcessingResult>> futures = new ArrayList<>();
         ExecutorService executor = Executors.newFixedThreadPool(poolSize);
         lastExecutor = executor;
+        lastResult = result;
         try {
             for (Document doc : docs) {
                 Callable<ProcessingResult> task = () -> processor.process(doc);
@@ -47,23 +52,15 @@ public class BatchProcessor {
             for (int i = 0; i < futures.size(); i++) {
                 Document doc = docs.get(i);
                 Future<ProcessingResult> future = futures.get(i);
-                for (int attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-                    try {
-                        ProcessingResult value = future.get();
-                        result.registerSuccess(value);
-                        break;
-                    } catch (ExecutionException e) {
-                        if (attempt < MAX_RETRIES) {
-                            future = executor.submit(() -> processor.process(doc));
-                            result.registerRetry();
-                        } else {
-                            String id = doc == null ? null : doc.id();
-                            if (id == null || id.isBlank()) {
-                                id = "Документ №" + (i + 1);
-                            }
-                            result.registerError(id, e.getCause().toString());
-                        }
+                try {
+                    ProcessingResult value = future.get();
+                    result.registerSuccess(value);
+                } catch (ExecutionException e) {
+                    String id = doc == null ? null : doc.id();
+                    if (id == null || id.isBlank()) {
+                        id = "Документ №" + (i + 1);
                     }
+                    result.registerError(id, e.getCause().toString());
                 }
             }
             return result;
@@ -79,6 +76,8 @@ public class BatchProcessor {
             } catch (InterruptedException e) {
                 executor.shutdownNow();
                 Thread.currentThread().interrupt();
+            } finally {
+                result.registerShutdownCheck(executor.isShutdown());
             }
         }
     }

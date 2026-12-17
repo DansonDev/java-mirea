@@ -9,11 +9,11 @@ import java.util.Map;
 import java.util.Scanner;
 
 public class SelfCheck {
-    private static final String HEADER = "inn;name;email\n";
+    private static final String HEADER = "inn;name;email;source\n";
     private static final String INN_LENGTH_ERROR = "ИНН должен содержать 10 или 12 цифр";
-    private static final String FIRST = "1234567890;Иван;ivan@gmail.com";
-    private static final String SECOND = "9876543210;Анна;anna@mail.ru";
-    private static final String THIRD = "5555555555;Пётр;petr@yandex.ru";
+    private static final String FIRST = "1234567890;Иван;ivan@gmail.com;WEBSITE";
+    private static final String SECOND = "9876543210;Анна;anna@mail.ru;REFERRAL";
+    private static final String THIRD = "5555555555;Пётр;petr@yandex.ru;ADVERTISEMENT";
 
     public static void main(String[] args) {
         try {
@@ -65,9 +65,9 @@ public class SelfCheck {
         switch (number) {
             case 1:
                 ClientDraft draft = parser.parse(FIRST, 1);
-                return draft.equals(new ClientDraft("1234567890", "Иван", "ivan@gmail.com"));
+                return draft.equals(new ClientDraft("1234567890", "Иван", "ivan@gmail.com", "WEBSITE"));
             case 2:
-                return parseError("1234567890;Иван").equals("ожидается 3 поля");
+                return parseError("1234567890;Иван").equals("ожидается 4 поля");
             case 3:
                 return parser.parse("", 1) == null;
             case 4:
@@ -91,8 +91,8 @@ public class SelfCheck {
                 showResult(valid);
                 return valid.accepted() == 3 && valid.rejected() == 0;
             case 12:
-                ImportResult mixed = importRows(repository, "12345;Ошибка;bad@mail.ru\n"
-                        + "7700000000;Ошибка;badmail\n" + THIRD);
+                ImportResult mixed = importRows(repository, "12345;Ошибка;bad@mail.ru;WEBSITE\n"
+                        + "7700000000;Ошибка;badmail;WEBSITE\n" + THIRD);
                 showResult(mixed);
                 return mixed.accepted() == 1 && mixed.errors().equals(List.of(
                         new ImportError(2, INN_LENGTH_ERROR),
@@ -104,11 +104,11 @@ public class SelfCheck {
                 ImportResult header = importRows(repository, FIRST + "\n" + SECOND);
                 return header.accepted() == 2 && header.rejected() == 0;
             case 15:
-                ImportResult duplicate = importRows(repository, FIRST + "\n1234567890;Повтор;new@yandex.ru");
+                ImportResult duplicate = importRows(repository, FIRST + "\n1234567890;Повтор;new@yandex.ru;REFERRAL");
                 showResult(duplicate);
                 return duplicate.accepted() == 1 && duplicate.errors().equals(
                         List.of(new ImportError(3, "дубликат ИНН 1234567890")))
-                        && new Client("1234567890", "Иван", "ivan@gmail.com")
+                        && new Client("1234567890", "Иван", "ivan@gmail.com", ClientSource.WEBSITE)
                                 .equals(repository.findByInn("1234567890"));
             case 16:
                 ImportResult blank = importRows(repository, "\n# Комментарий\n  \n" + FIRST);
@@ -116,42 +116,39 @@ public class SelfCheck {
             case 17:
                 ImportResult counts = new ImportResult();
                 for (int i = 0; i < 5; i++) {
-                    counts.addAccepted();
+                    counts.addAccepted(new Client("770000000" + i, "Иван", "i@mail.ru", ClientSource.WEBSITE));
                 }
                 counts.addError(new ImportError(7, "ошибка"));
                 counts.addError(new ImportError(8, "ошибка"));
                 return counts.accepted() == 5 && counts.rejected() == 2;
             case 18:
                 ImportResult errors = new ImportResult();
-                errors.addError(new ImportError(3, "ожидается 3 поля"));
-                return errors.errors().get(0).toString().equals("строка 3: ожидается 3 поля");
+                errors.addError(new ImportError(3, "ожидается 4 поля"));
+                return errors.errors().get(0).toString().equals("строка 3: ожидается 4 поля");
             case 19:
-                return validation("1234567890", "ivan@gmail.com").isEmpty()
-                        && validation("1234567890", "ivan@mail.ru").isEmpty()
-                        && validation("1234567890", "ivan@yandex.ru").isEmpty()
-                        && validation("1234567890", "ivan@GMAIL.COM").isEmpty();
+                return validator.validate(parser.parse(FIRST, 1)).isEmpty()
+                        && validator.validate(parser.parse(SECOND, 2)).isEmpty()
+                        && validator.validate(parser.parse(THIRD, 3)).isEmpty();
             case 20:
-                return validation("1234567890", "ivan@example.com")
-                        .equals(List.of("домен email не в белом списке"))
-                        && validation("1234567890", "ivan@fakegmail.com")
-                                .equals(List.of("домен email не в белом списке"));
+                return validator.validate(parser.parse("1234567890;Иван;i@a.ru;", 1))
+                        .equals(List.of("источник обязателен"))
+                        && validator.validate(parser.parse("1234567890;Иван;i@a.ru;TV", 1))
+                        .equals(List.of("неизвестный источник"));
             case 21:
-                String domain = validator.addEmailDomain("ivan@gmail.com");
-                System.out.println("ivan@gmail.com -> " + domain);
-                return domain.equals("gmail.com");
+                ImportResult grouped = importRows(repository, FIRST + "\n" + SECOND + "\n" + FIRST
+                        + "\n5555555555;Пётр;p@example.com;WEBSITE");
+                showResult(grouped);
+                return ClientImporter.addSourceCount(grouped)
+                        .equals(Map.of(ClientSource.WEBSITE, 2, ClientSource.REFERRAL, 1));
             case 22:
-                return validator.addEmailDomain("ivan@@mail.ru").isEmpty()
-                        && validator.addEmailDomain("ivan@").isEmpty()
-                        && validator.addEmailDomain("ivanmail.ru").isEmpty()
-                        && validator.addEmailDomain("@mail.ru").isEmpty()
-                        && validator.addEmailDomain(null).isEmpty();
+                return ClientImporter.addSourceCount(new ImportResult()).isEmpty();
             case 23:
-                Client client = new Client("1234567890", "Иван", "ivan@gmail.com");
+                Client client = new Client("1234567890", "Иван", "ivan@gmail.com", ClientSource.WEBSITE);
                 System.out.println(client.inn() + "; " + client.name() + "; " + client.email());
                 return client.inn().equals("1234567890") && client.name().equals("Иван")
                         && client.email().equals("ivan@gmail.com");
             case 24:
-                return parseError(FIRST + ";лишнее").equals("ожидается 3 поля");
+                return parseError(FIRST + ";лишнее").equals("ожидается 4 поля");
             case 25:
                 return validation("12345", "ivan@gmail.com")
                         .equals(List.of(INN_LENGTH_ERROR));
@@ -160,9 +157,9 @@ public class SelfCheck {
                         && validation("1234567890", "").equals(List.of("email должен содержать @"));
             case 27:
                 return validation("1234567890", "ivan@gmail.com", "").equals(List.of("имя обязательно"))
-                        && parseError("1234567890; Иван;ivan@gmail.com").equals("пробелы по краям поля");
+                        && parseError("1234567890; Иван;ivan@gmail.com;WEBSITE").equals("пробелы по краям поля");
             case 28:
-                ImportResult thirdLine = importRows(repository, FIRST + "\n12345;Ошибка;bad@mail.ru\n" + THIRD);
+                ImportResult thirdLine = importRows(repository, FIRST + "\n12345;Ошибка;bad@mail.ru;WEBSITE\n" + THIRD);
                 showResult(thirdLine);
                 return thirdLine.accepted() == 2
                         && thirdLine.errors().equals(List.of(new ImportError(3, INN_LENGTH_ERROR)))
@@ -177,7 +174,7 @@ public class SelfCheck {
     }
 
     private static List<String> validation(String inn, String email, String name) {
-        return new ClientValidator().validate(new ClientDraft(inn, name, email));
+        return new ClientValidator().validate(new ClientDraft(inn, name, email, "WEBSITE"));
     }
 
     private static String parseError(String line) {
@@ -228,9 +225,9 @@ public class SelfCheck {
                 Map.entry(8, "email должен содержать @"),
                 Map.entry(9, "email: пустая левая часть"),
                 Map.entry(10, "дубликат ИНН 7701234567"),
-                Map.entry(11, "ожидается 3 поля"),
-                Map.entry(14, "домен email не в белом списке"),
-                Map.entry(15, "домен email не в белом списке"),
+                Map.entry(11, "ожидается 4 поля"),
+                Map.entry(14, "источник обязателен"),
+                Map.entry(15, "неизвестный источник"),
                 Map.entry(16, "email должен содержать один @"));
         int checked = 0;
         int passed = 0;
@@ -245,7 +242,7 @@ public class SelfCheck {
             boolean ok;
             if (expectedError == null && actualError == null) {
                 String[] fields = line.split(";", -1);
-                ok = fields.length == 3 && new Client(fields[0], fields[1], fields[2])
+                ok = fields.length == 4 && new Client(fields[0], fields[1], fields[2], ClientSource.valueOf(fields[3]))
                         .equals(repository.findByInn(fields[0]));
             } else {
                 ok = expectedError != null && expectedError.equals(actualError);
@@ -266,7 +263,7 @@ public class SelfCheck {
     private static void runInteractive() {
         ClientCsvParser parser = new ClientCsvParser();
         ClientValidator validator = new ClientValidator();
-        System.out.println("Введите ИНН;имя;email или exit");
+        System.out.println("Введите ИНН;имя;email;source или exit");
         try (Scanner scanner = new Scanner(System.in)) {
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine();
@@ -280,7 +277,7 @@ public class SelfCheck {
                     }
                     List<String> errors = validator.validate(draft);
                     if (errors.isEmpty()) {
-                        System.out.println("OK " + new Client(draft.inn(), draft.name(), draft.email()));
+                        System.out.println("OK " + new Client(draft.inn(), draft.name(), draft.email(), ClientSource.valueOf(draft.source())));
                     } else {
                         System.out.println("Ошибка: " + String.join(", ", errors));
                     }
@@ -292,6 +289,7 @@ public class SelfCheck {
     }
 
     private static void showResult(ImportResult result) {
+        System.out.println("sources=" + ClientImporter.addSourceCount(result));
         System.out.println("accepted=" + result.accepted() + ", rejected=" + result.rejected());
         for (ImportError error : result.errors()) {
             System.out.println(error);

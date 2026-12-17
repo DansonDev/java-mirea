@@ -3,6 +3,8 @@ class OrderCalculator {
 {static} +MAX_QUANTITY: int = 10000
 {static} +MAX_PRICE: double = 5000000
 {static} +MAX_DISCOUNT: double = 30
+{static} +VAT_RATE: double = 25
+{static} +calculateTotal(int, double, double): double
 {static} +main(String[]): void
 {static} +isValid(int, double, double): boolean
 {static} +calculateBase(int, double): double

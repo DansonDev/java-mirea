@@ -4,9 +4,9 @@ digraph C {
     edge [fontname="Arial", fontsize=9, color="#555555"];
     p [label="{Product|- id: String\l- name: String\l- price: double\l|+ Product(id, name, price)\l+ getId(): String\l+ getName(): String\l+ getPrice(): double\l}"];
     e [label="{Employee (record)|- id: String\l- fullName: String\l|+ Employee(id, fullName)\l+ id(): String\l+ fullName(): String\l}"];
-    oi [label="{OrderItem|- MAX_QUANTITY: int = 100\l- product: Product\l- quantity: int\l|+ OrderItem(product, quantity)\l- setQuantity(int)\l+ increase(int)\l+ getProduct(): Product\l+ getQuantity(): int\l+ getLineTotal(): double\l}"];
-    o [label="{Order|+ MAX_TOTAL: double = 30000\l- employee: Employee\l- items: List[OrderItem]\l- status: OrderStatus\l|+ Order(employee)\l+ addProduct(Product, int)\l+ removeProduct(String)\l+ total(): double\l+ confirm()\l+ getItems(): List[OrderItem]\l+ getStatus(): OrderStatus\l+ getEmployee(): Employee\l- checkDraft()\l- checkTotalLimit(double)\l}"];
-    s [label="{OrderService||+ createOrder(Employee): Order\l}"];
+    oi [label="{OrderItem|- MAX_QUANTITY: int = 100\l- product: Product\l- quantity: int\l- comment: String\l|+ getComment(): String\l+ OrderItem(product, quantity, comment)\l+ OrderItem(product, quantity)\l- setQuantity(int)\l+ increase(int)\l+ getProduct(): Product\l+ getQuantity(): int\l+ getLineTotal(): double\l}"];
+    o [label="{Order|- employee: Employee\l- items: List[OrderItem]\l- status: OrderStatus\l|+ Order(employee)\l+ addProduct(Product, int)\l+ addProduct(Product, int, String)\l+ removeProduct(String)\l+ total(): double\l+ confirm()\l+ getItems(): List[OrderItem]\l+ getStatus(): OrderStatus\l+ getEmployee(): Employee\l- checkDraft()\l}"];
+    s [label="{OrderService||+ createOrder(Employee): Order\l+ addCommentSummary(Order): String\l}"];
     st [label="{OrderStatus (enum)|DRAFT\lCONFIRMED\l}"];
     sc [label="{SelfCheck| - passed: int\l- count: int\l|+ main(String[])\l- unitChecks()\l- dataChecks(String)\l- interactive()\l}"];
     o -> e [label="1", arrowhead=none];

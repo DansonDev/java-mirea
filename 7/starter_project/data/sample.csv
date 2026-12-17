@@ -1,14 +1,13 @@
-productId;name;price;quantity;expected
-M01;Monitor 27;10000;1;OK:qty=1
-K01;Keyboard;4490;1;OK:qty=1
-M01;Monitor 27;10000;1;OK:merged,qty=2
-X01;Broken;-100;1;SKIP:price must be > 0 and finite
-L01;Lamp;10;100;OK:qty=100
-Q01;Cable;100;0;SKIP:quantity must be in [1, 100]
-Q02;Cable;100;101;SKIP:quantity must be in [1, 100]
-E01;Cable Pro;4510;1;OK:qty=1
-E01;Cable Pro;4510;1;SKIP:order total must be <= 30000.0
-M01;Monitor 27;10000;1;SKIP:order total must be <= 30000.0
-Z01;Zero price;0;1;SKIP:price must be > 0 and finite
-;Empty id;100;1;SKIP:id is null or blank
-TOTAL;4;30000
+productId;name;price;quantity;comment;expected
+M01;Monitor 27;10000;1;Офис;OK:qty=1
+K01;Keyboard;4490;1;Склад;OK:qty=1
+M01;Monitor 27;10000;1;;OK:merged,qty=2
+X01;Broken;-100;1;;SKIP:price must be > 0 and finite
+L01;Lamp;10;100;;OK:qty=100
+Q01;Cable;100;0;;SKIP:quantity must be in [1, 100]
+Q02;Cable;100;101;;SKIP:quantity must be in [1, 100]
+E01;Cable Pro;4510;1;;OK:qty=1
+Z01;Zero price;0;1;;SKIP:price must be > 0 and finite
+;Empty id;100;1;;SKIP:id is null or blank
+E01;Cable Pro;4510;1;;OK:merged,qty=2
+TOTAL;4;34510

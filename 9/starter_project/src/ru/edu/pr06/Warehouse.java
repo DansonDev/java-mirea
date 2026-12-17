@@ -71,8 +71,23 @@ public class Warehouse {
         return result;
     }
 
-    public int addItemsByCategory(Warehouse wh, Category c) {
-        return wh.findByCategory(c).size();
+    public List<StockItem> findBySupplier(String supplier) {
+        List<StockItem> result = new ArrayList<>();
+        for (StockItem item : items.values()) {
+            if (item.getSupplier().equals(supplier)) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    public Map<String, Integer> addSupplierSummary(Warehouse wh) {
+        Map<String, Integer> result = new HashMap<>();
+        for (StockItem item : wh.items.values()) {
+            String supplier = item.getSupplier();
+            result.put(supplier, result.getOrDefault(supplier, 0) + 1);
+        }
+        return result;
     }
 
     public int itemsCount() {

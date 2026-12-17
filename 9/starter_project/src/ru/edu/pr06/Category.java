@@ -4,6 +4,5 @@ public enum Category {
     COMPUTER,
     DISPLAY,
     PERIPHERAL,
-    NETWORK,
-    ACCESSORY
+    NETWORK
 }

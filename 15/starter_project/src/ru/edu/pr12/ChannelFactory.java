@@ -7,6 +7,7 @@ public class ChannelFactory {
             case SMS -> new SmsChannel();
             case INTERNAL -> new InternalChannel();
             case PUSH -> new PushChannel();
+            case DISCORD -> new DiscordChannel();
         };
     }
 }

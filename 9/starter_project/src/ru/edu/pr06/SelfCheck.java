@@ -36,8 +36,8 @@ public class SelfCheck {
             "выдача с записью движения", "выдача сверх остатка",
             "выдача по неизвестному коду", "две позиции COMPUTER",
             "поиск отсутствующей категории", "копия списка", "сводка по категориям",
-            "5А: создание ACCESSORY", "5А: приход и сводка ACCESSORY",
-            "5Б: две позиции, в том числе с нулевым остатком", "5Б: отсутствующая категория",
+            "19А: поиск поставщика", "19А: поставщик не найден",
+            "19Б: считаем позиции, включая нулевой остаток", "19Б: пустой склад",
             "точная выдача до нуля", "верхняя граница int", "equals и hashCode в Set"
         };
         int passed = 0;
@@ -50,10 +50,11 @@ public class SelfCheck {
             }
         }
         System.out.println("Unit: " + passed + "/" + (last - first + 1) + " PASS");
+        if (passed != last - first + 1) System.exit(1);
     }
 
     private static boolean runUnit(int number) {
-        StockItem notebook = new StockItem("NB-01", "Notebook", Category.COMPUTER, 12);
+        StockItem notebook = new StockItem("NB-01", "Notebook", Category.COMPUTER, 12, "Orion");
         Warehouse wh = new Warehouse();
         if (number != 7 && number != 9) {
             wh.addItem(notebook);
@@ -127,22 +128,16 @@ public class SelfCheck {
                     return totals.size() == 3 && Integer.valueOf(12).equals(totals.get(Category.COMPUTER))
                             && Integer.valueOf(7).equals(totals.get(Category.DISPLAY))
                             && Integer.valueOf(20).equals(totals.get(Category.PERIPHERAL));
-                case 19: // Часть А: ACCESSORY можно прочитать и записать в каталог
-                    Category accessory = Category.valueOf("ACCESSORY");
-                    wh.addItem(new StockItem("AC-01", "Adapter", accessory, 30));
-                    return wh.findByCategory(accessory).size() == 1
-                            && wh.categories().contains(accessory);
-                case 20: // Часть А: приход для ACCESSORY с нулевым начальным остатком
-                    wh.addItem(new StockItem("AC-02", "Cable", Category.ACCESSORY, 0));
-                    wh.receive("AC-02", 5);
-                    return Integer.valueOf(5).equals(wh.totalsByCategory().get(Category.ACCESSORY))
-                            && wh.movementsCount() == 1;
-                case 21: // Часть Б: считаются карточки с остатками 30 и 0
-                    wh.addItem(new StockItem("AC-01", "Adapter", Category.ACCESSORY, 30));
-                    wh.addItem(new StockItem("AC-02", "Cable", Category.ACCESSORY, 0));
-                    return wh.addItemsByCategory(wh, Category.ACCESSORY) == 2;
-                case 22: // Часть Б: карточек ACCESSORY нет
-                    return wh.addItemsByCategory(wh, Category.ACCESSORY) == 0;
+                case 19:
+                    return wh.findBySupplier("Orion").equals(List.of(notebook));
+                case 20:
+                    return wh.findBySupplier("Other").isEmpty();
+                case 21:
+                    wh.addItem(new StockItem("KB", "Keyboard", Category.PERIPHERAL, 0, "Orion"));
+                    wh.addItem(new StockItem("MN", "Monitor", Category.DISPLAY, 7, "Vega"));
+                    return wh.addSupplierSummary(wh).equals(Map.of("Orion", 2, "Vega", 1));
+                case 22:
+                    return wh.addSupplierSummary(new Warehouse()).isEmpty();
                 case 23: // decrease: точная выдача до нуля
                     notebook.decrease(12);
                     return notebook.getQuantity() == 0;
@@ -176,12 +171,15 @@ public class SelfCheck {
             lines = Files.readAllLines(Paths.get(path));
         } catch (IOException e) {
             System.out.println("FAIL data: " + e.getMessage());
+            System.exit(1);
             return;
         }
 
         Warehouse wh = new Warehouse();
         int passed = 0;
         int rows = 0;
+        boolean hasSupplier = !lines.isEmpty() && lines.get(0).contains(";supplier");
+        int columns = hasSupplier ? 5 : 4;
         for (int i = 1; i < lines.size(); i++) {
             String line = lines.get(i);
             if (line.isBlank() || line.startsWith("#")) {
@@ -189,12 +187,12 @@ public class SelfCheck {
             }
             rows++;
             String[] parts = line.split(";", -1);
-            String expected = parts.length == 5 ? parts[4] : "";
-            if (parts.length == 4) {
+            String expected = parts.length == columns + 1 ? parts[columns] : "";
+            if (parts.length == columns) {
                 expected = "OK:qty=<число>";
             }
-            String actual = addCsvItem(wh, parts);
-            if (expected.equals(actual) || (parts.length == 4 && actual.startsWith("OK:qty="))) {
+            String actual = addCsvItem(wh, parts, columns);
+            if (expected.equals(actual) || (parts.length == columns && actual.startsWith("OK:qty="))) {
                 System.out.println("PASS data/" + (i + 1) + " " + actual);
                 passed++;
             } else {
@@ -202,11 +200,13 @@ public class SelfCheck {
             }
         }
         System.out.println("Data: " + passed + "/" + rows + " PASS");
+        System.out.println("suppliers=" + wh.addSupplierSummary(wh));
         System.out.println("positions=" + wh.itemsCount() + " totals=" + wh.totalsByCategory());
+        if (passed != rows) System.exit(1);
     }
 
-    private static String addCsvItem(Warehouse wh, String[] parts) {
-        if (parts.length < 4 || parts.length > 5) {
+    private static String addCsvItem(Warehouse wh, String[] parts, int columns) {
+        if (parts.length < columns || parts.length > columns + 1) {
             return "SKIP:invalid number of fields";
         }
         for (String part : parts) {
@@ -230,7 +230,8 @@ public class SelfCheck {
         }
 
         try {
-            StockItem item = new StockItem(parts[0], parts[1], category, quantity);
+            StockItem item = new StockItem(parts[0], parts[1], category, quantity,
+                    columns == 5 ? parts[4] : "Не указан");
             wh.addItem(item);
             return "OK:qty=" + item.getQuantity();
         } catch (IllegalArgumentException e) {
@@ -243,8 +244,8 @@ public class SelfCheck {
 
     private static void runInteractive() {
         Warehouse wh = new Warehouse();
-        System.out.println("add <code> <name> <category> <qty>, receive <code> <qty>, issue <code> <qty>");
-        System.out.println("find <category>, totals, count <category>, exit");
+        System.out.println("add <code> <name> <category> <qty> [supplier], receive <code> <qty>, issue <code> <qty>");
+        System.out.println("find <category>, totals, supplier <name>, suppliers, exit");
         try (Scanner scanner = new Scanner(System.in)) {
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine().strip();
@@ -266,9 +267,9 @@ public class SelfCheck {
     private static void runCommand(Warehouse wh, String[] parts) {
         switch (parts[0]) {
             case "add":
-                requireArguments(parts, 5, "add <code> <name> <category> <qty>");
+                if (parts.length != 6) requireArguments(parts, 5, "add <code> <name> <category> <qty> [supplier]");
                 StockItem item = new StockItem(parts[1], parts[2], Category.valueOf(parts[3]),
-                        Integer.parseInt(parts[4]));
+                        Integer.parseInt(parts[4]), parts.length == 6 ? parts[5] : "Не указан");
                 wh.addItem(item);
                 System.out.println("OK " + item.getCode() + " qty=" + item.getQuantity());
                 break;
@@ -295,9 +296,17 @@ public class SelfCheck {
                 requireArguments(parts, 1, "totals");
                 System.out.println(wh.totalsByCategory());
                 break;
-            case "count":
-                requireArguments(parts, 2, "count <category>");
-                System.out.println("positions=" + wh.addItemsByCategory(wh, Category.valueOf(parts[1])));
+            case "supplier":
+                requireArguments(parts, 2, "supplier <name>");
+                List<StockItem> supplied = wh.findBySupplier(parts[1]);
+                for (StockItem position : supplied) {
+                    System.out.println(position.getCode() + " " + position.getName());
+                }
+                System.out.println("positions=" + supplied.size());
+                break;
+            case "suppliers":
+                requireArguments(parts, 1, "suppliers");
+                System.out.println(wh.addSupplierSummary(wh));
                 break;
             default:
                 System.out.println("Неизвестная команда");
