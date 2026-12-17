@@ -1,0 +1,30 @@
+digraph C {
+    graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.32, ranksep=0.65];
+    node [shape=record, style=filled, fontname="Arial", fontsize=10, color="#2F5597", fillcolor="#EAF2F8"];
+    edge [fontname="Arial", fontsize=9, color="#555555"];
+
+    check [label="{SelfCheck|+ main(String[]): void\l}"];
+    service [label="{DeliveryService|- factory: DeliveryPolicyFactory\l|+ calculate(DeliveryRequest): double\l+ addAverageCost(DeliveryService, List\<DeliveryRequest\>): double (static)\l}"];
+    factory [label="{DeliveryPolicyFactory|+ get(DeliveryType): DeliveryPolicy\l}"];
+    policy [label="{«interface»\nDeliveryPolicy|+ supports(DeliveryRequest): boolean\l+ calculateCost(DeliveryRequest): double\l}", fillcolor="#E2F0D9"];
+    standard [label="{StandardCourierPolicy|+ supports(DeliveryRequest): boolean\l+ calculateCost(DeliveryRequest): double\l}"];
+    express [label="{ExpressPolicy|+ supports(DeliveryRequest): boolean\l+ calculateCost(DeliveryRequest): double\l}"];
+    pickup [label="{PickupPolicy|+ supports(DeliveryRequest): boolean\l+ calculateCost(DeliveryRequest): double\l}"];
+    drone [label="{DronePolicy|+ supports(DeliveryRequest): boolean\l+ calculateCost(DeliveryRequest): double\l}"];
+    request [label="{«record»\nDeliveryRequest|type: DeliveryType\ldistanceKm: double\lweightKg: double\lorderAmount: double\l}"];
+    type [label="{«enum»\nDeliveryType|STANDARD\lEXPRESS\lPICKUP\lDRONE\l}"];
+
+    check -> service [style=dashed, label="использует"];
+    service -> factory [dir=both, arrowtail=odiamond, label="1"];
+    service -> policy [style=dashed, label="вызывает"];
+    service -> request [style=dashed, label="принимает"];
+    factory -> policy [style=dashed, label="создаёт"];
+    factory -> type [style=dashed, label="выбирает по"];
+    request -> type [label="type"];
+    standard -> policy [style=dashed, arrowhead=empty, constraint=false, label="implements"];
+    express -> policy [style=dashed, arrowhead=empty, constraint=false, label="implements"];
+    pickup -> policy [style=dashed, arrowhead=empty, constraint=false, label="implements"];
+    drone -> policy [style=dashed, arrowhead=empty, constraint=false, label="implements"];
+    policy -> {standard express pickup drone} [style=invis];
+    {rank=same; standard; express; pickup; drone;}
+}

@@ -1,0 +1,47 @@
+digraph G {
+    graph [rankdir=TB, bgcolor="white", pad=0.2, nodesep=0.40, ranksep=0.42];
+    node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, color="#2F5597", fillcolor="#EAF2F8"];
+    edge [fontname="Arial", fontsize=9, color="#555555"];
+    start [label="Начало", shape=oval, fillcolor="#E2F0D9"];
+    open [label="Открыть UTF-8 CSV\nFiles.newBufferedReader(path)"];
+    available [label="Файл открыт?", shape=diamond, fillcolor="#FFF2CC"];
+    header [label="Прочитать и пропустить заголовок\nНомер строки = 1"];
+    read [label="Прочитать следующую строку"];
+    hasLine [label="Есть строка?", shape=diamond, fillcolor="#FFF2CC"];
+    ignored [label="Пустая строка\nили комментарий?", shape=diamond, fillcolor="#FFF2CC"];
+    parse [label="Разделить строку по ;\nПроверить три поля и краевые пробелы"];
+    format [label="Формат строки верен?", shape=diamond, fillcolor="#FFF2CC"];
+    validate [label="Проверить ИНН, имя, формат email\nи домен из белого списка"];
+    valid [label="Поля корректны?", shape=diamond, fillcolor="#FFF2CC"];
+    duplicate [label="ИНН уже есть?", shape=diamond, fillcolor="#FFF2CC"];
+    save [label="Сохранить Client\nУвеличить accepted"];
+    error [label="Добавить ImportError\nс номером строки и причиной", fillcolor="#FCE4D6"];
+    finish [label="Закрыть reader и вернуть ImportResult\naccepted, rejected, errors"];
+    fail [label="Завершить импорт с IOException", fillcolor="#FCE4D6"];
+    end [label="Завершение", shape=oval, fillcolor="#E2F0D9"];
+
+    start -> open -> available;
+    available -> header [label="да"];
+    available -> fail [label="нет"];
+    header -> read;
+    header -> fail [label="ошибка чтения", style=dashed];
+    read -> hasLine [label="чтение успешно"];
+    read -> fail [label="ошибка чтения", style=dashed];
+    hasLine -> ignored [label="да, увеличить номер строки"];
+    hasLine -> finish [label="нет"];
+    ignored -> read [label="да", constraint=false];
+    ignored -> parse [label="нет"];
+    parse -> format;
+    format -> validate [label="да"];
+    format -> error [label="нет"];
+    validate -> valid;
+    valid -> duplicate [label="да"];
+    valid -> error [label="нет"];
+    duplicate -> error [label="да"];
+    duplicate -> save [label="нет"];
+    save -> read [constraint=false];
+    error -> read [constraint=false];
+    finish -> fail [label="ошибка закрытия", style=dashed];
+    finish -> end;
+    fail -> end;
+}

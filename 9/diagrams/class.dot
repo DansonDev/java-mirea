@@ -1,0 +1,20 @@
+digraph C {
+    graph [rankdir=TB, bgcolor=white, pad=0.3, nodesep=0.6, ranksep=0.52, dpi=180, size="10,7!"];
+    node [shape=record, style="filled", fontname="Arial", fontsize=11, color="#2F5597", fillcolor="#F7FBFF"];
+    edge [fontname="Arial", fontsize=10, color="#555555"];
+
+    s [label="{SelfCheck|+ main(String[]) : void\l}"];
+    w [label="{Warehouse|- final items : Map\<String, StockItem\>\l- final movements : List\<StockMovement\>\l|+ addItem(StockItem) : void\l+ receive(String, int) : void\l+ issue(String, int) : void\l+ findByCategory(Category) : List\<StockItem\>\l+ totalsByCategory() : Map\<Category, Integer\>\l+ categories() : Set\<Category\>\l+ addItemsByCategory(Warehouse, Category) : int\l+ itemsCount() : int\l+ movementsCount() : int\l}"];
+    i [label="{StockItem|- final code : String\l- final name : String\l- final category : Category\l- quantity : int\l|+ StockItem(String, String, Category, int)\l+ increase(int) : void\l+ decrease(int) : void\l+ getCode() : String\l+ getName() : String\l+ getCategory() : Category\l+ getQuantity() : int\l+ equals(Object) : boolean\l+ hashCode() : int\l}"];
+    m [label="{«record» StockMovement|itemCode : String\ltype : MovementType\lquantity : int\l}"];
+    c [label="{«enum» Category|COMPUTER\lDISPLAY\lPERIPHERAL\lNETWORK\lACCESSORY\l}"];
+    t [label="{«enum» MovementType|RECEIVE\lISSUE\l}"];
+
+    s -> w [style=dashed, label="использует"];
+    w -> i [dir=both, arrowtail=diamond, arrowhead=none, label="0..*"];
+    w -> m [dir=both, arrowtail=diamond, arrowhead=none, label="0..*"];
+    i -> c [label="category"];
+    m -> t [label="type"];
+    {rank=same; i; m;}
+    {rank=same; c; t;}
+}

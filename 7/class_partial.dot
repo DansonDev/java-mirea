@@ -1,0 +1,19 @@
+digraph C {
+    graph [rankdir=TB, bgcolor="white", pad=0.2, nodesep=0.4, ranksep=0.5];
+    node [shape=record, style=filled, fontname="Arial", fontsize=10, color="#2F5597", fillcolor="#F7FBFF"];
+    edge [fontname="Arial", fontsize=9, color="#555555"];
+    p [label="{Product|- id: String\l- name: String\l- price: double\l|+ Product(id, name, price)\l+ getId(): String\l+ getName(): String\l+ getPrice(): double\l}"];
+    e [label="{Employee (record)|- id: String\l- fullName: String\l|+ Employee(id, fullName)\l+ id(): String\l+ fullName(): String\l}"];
+    oi [label="{OrderItem|- MAX_QUANTITY: int = 100\l- product: Product\l- quantity: int\l|+ OrderItem(product, quantity)\l- setQuantity(int)\l+ increase(int)\l+ getProduct(): Product\l+ getQuantity(): int\l+ getLineTotal(): double\l}"];
+    o [label="{Order|+ MAX_TOTAL: double = 30000\l- employee: Employee\l- items: List[OrderItem]\l- status: OrderStatus\l|+ Order(employee)\l+ addProduct(Product, int)\l+ removeProduct(String)\l+ total(): double\l+ confirm()\l+ getItems(): List[OrderItem]\l+ getStatus(): OrderStatus\l+ getEmployee(): Employee\l- checkDraft()\l- checkTotalLimit(double)\l}"];
+    s [label="{OrderService||+ createOrder(Employee): Order\l}"];
+    st [label="{OrderStatus (enum)|DRAFT\lCONFIRMED\l}"];
+    sc [label="{SelfCheck| - passed: int\l- count: int\l|+ main(String[])\l- unitChecks()\l- dataChecks(String)\l- interactive()\l}"];
+    o -> e [label="1", arrowhead=none];
+    o -> oi [label="0..*", arrowtail=diamond, arrowhead=none, dir=both];
+    oi -> p [label="1", arrowhead=none];
+    o -> st [label="статус", style=dashed];
+    s -> o [label="создаёт", style=dashed];
+    sc -> s [label="использует", style=dashed];
+    sc -> o [label="проверяет", style=dashed];
+}

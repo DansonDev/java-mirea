@@ -1,0 +1,18 @@
+digraph C {
+  graph [rankdir=TB, bgcolor="white", pad=0.18, nodesep=0.36, ranksep=0.44, dpi=270];
+  node [shape=record, style="filled", fontname="Times New Roman", fontsize=13, margin="0.15,0.11", color="#2F5597", fillcolor="#F7FBFF"];
+  edge [fontname="Times New Roman", fontsize=12, color="#435675", style=dashed, arrowhead=open, arrowsize=0.75];
+  c [label="{BonusCalculator|+ calculate(EmployeePerformance) double\l}",fillcolor="#EAF2F8"];
+  p [label="{EmployeePerformance (record)|− salary double\l− kpiPercent double\l− rating int\l− years int\l|+ salary() double\l+ kpiPercent() double\l+ rating() int\l+ years() int\l}"];
+  t [label="{BonusCalculatorTest|Расчёт и надбавки (R1)\lОшибки ввода (R2)\lГраницы KPI (R3)\lНезависимость и разделение (R4, R5)\l|Параметризованные тесты\lkpiBoundaryCases(...)\laddNegativeRejectionTest(String field)\l}", fillcolor="#E2F0D9"];
+  s [label="{SelfCheck|+ main(String[] args)\l− basicChecks()\l− variantChecks()\l− interactive()\l}"];
+  csv [label="{BonusCsv|read(String file) boolean\l− calculateRow(String line,\l   boolean extended) boolean\l}"];
+  c -> p [label="читает поля"];
+  t -> c [label="тестирует"];
+  s -> c [label="проверяет"];
+  s -> csv [label="передаёт путь"];
+  csv -> c [label="вызывает"];
+  csv -> p [label="создаёт"];
+  t -> p [label="создаёт"];
+  s -> p [label="создаёт"];
+}

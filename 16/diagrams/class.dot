@@ -1,0 +1,19 @@
+digraph C {
+graph [rankdir=TB, bgcolor="white", pad=0.18, nodesep=0.30, ranksep=0.5];
+node [shape=record, style="filled", fontname="Times New Roman", fontsize=14, color="#2F5597", fillcolor="#F7FBFF", margin="0.12,0.10"];
+edge [fontname="Times New Roman", fontsize=12, color="#45566C",style=dashed,arrowhead=open];
+s [shape=box,label="SelfCheck\n+ main(String[])\l- test(int)\l- demo(int)\l- variant()\l- interactive()\l- readCsv(Path)\l",fillcolor="#EAF2F8"];
+b [shape=box,label="BatchProcessor\n- processor: DocumentProcessor\l- lastExecutor: ExecutorService\l- clampPool: boolean\l- MAX_RETRIES: int = 1\l+ BatchProcessor(DocumentProcessor)\l+ processAll(List\<Document\>, int): BatchResult\l~ lastExecutor(): ExecutorService\l"];
+p [label="{DocumentProcessor|- checkType: boolean\l|+ process(Document): ProcessingResult\l}"];
+d [label="{«record» Document|+ id(): String\l+ sizeKb(): int\l+ type(): String\l}",fillcolor="#E2F0D9",color="#548235"];
+v [label="{«record» ProcessingResult|+ documentId(): String\l+ checksum(): long\l}",fillcolor="#E2F0D9",color="#548235"];
+r [label="{BatchResult|- success: AtomicInteger\l- retries: AtomicInteger\l- checksums: ConcurrentMap\<String, Long\>\l- errors: ConcurrentMap\<String, String\>\l|+ registerSuccess()\l+ registerSuccess(ProcessingResult)\l+ registerError(String, String)\l+ successCount(): int\l+ errors(): ConcurrentMap\<String, String\>\l+ checksums(): ConcurrentMap\<String, Long\>\l+ registerRetry()\l+ addRetryCount(BatchResult): int\l}",fillcolor="#F3EFF8",color="#7030A0"];
+{rank=same; s; b}
+s:e -> b:w [label="запускает",minlen=2];
+s -> r [label="проверяет"];
+b -> p [label="использует",style=solid,arrowtail=odiamond,dir=both];
+b -> r [label="возвращает"];
+p -> d [label="принимает"];
+p -> v [label="возвращает"];
+r -> v [label="читает"];
+}

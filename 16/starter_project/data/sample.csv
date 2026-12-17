@@ -1,0 +1,11 @@
+id;sizeKb;type
+D1;120;PDF
+D2;400;DOCX
+D3;50;TXT
+D4;800;PDF
+# Одна повторная попытка при ошибке
+D5;-1;PDF
+D6;0;TXT
+D7;30;UNKNOWN
+D8;30;DOCX
+D9;300;PDF

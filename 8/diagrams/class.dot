@@ -1,0 +1,15 @@
+digraph Classes {
+    graph [rankdir=TB, bgcolor=white, pad=0.3, nodesep=0.65, ranksep=0.75, dpi=160,
+           label="Классы приложения", labelloc=t, fontname="Arial", fontsize=20];
+    node [shape=record, style=filled, fontname="Arial", color="#2F5597", fillcolor="#EAF2F8"];
+    edge [fontname="Arial", fontsize=11, color="#43546C", arrowhead=open];
+    SelfCheck [label="{SelfCheck|+ main(String[]): void\l}"];
+    Service [label="{BusinessTripService|- trips: List\<BusinessTrip\>\l|+ create(String, LocalDate, LocalDate): BusinessTrip\l+ findByStatus(TripStatus): List\<BusinessTrip\>\l}"];
+    Trip [label="{BusinessTrip|- MIN_REJECTION_LENGTH: int \{static, final\}\l- id: String \{final\}\l- start, end: LocalDate \{final\}\l- status: TripStatus\l- rejectionReason: String\l|+ BusinessTrip(String, LocalDate, LocalDate)\l+ submit(): void\l+ approve(): void\l+ reject(String): void\l+ cancel(): void\l+ complete(LocalDate): void\l+ addMinDuration(BusinessTrip): boolean \{static\}\l+ getId(): String\l+ getStart(): LocalDate\l+ getEnd(): LocalDate\l+ getStatus(): TripStatus\l+ getRejectionReason(): String\l}"];
+    Status [label="{TripStatus «enum»|DRAFT\lSUBMITTED\lAPPROVED\lREJECTED\lCANCELLED\lCOMPLETED\l}", fillcolor="#F0F1F4"];
+    {rank=same; Trip; Status}
+    SelfCheck -> Service [label="использует", style=dashed];
+    SelfCheck -> Trip [label="проверяет", style=dashed];
+    Service -> Trip [label="создаёт и хранит 0..*"];
+    Trip -> Status [label="1"];
+}

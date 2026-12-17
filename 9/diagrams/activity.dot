@@ -1,0 +1,25 @@
+digraph G {
+    graph [rankdir=TB, bgcolor=white, pad=0.25, nodesep=0.45, ranksep=0.35, dpi=180, size="8,10!"];
+    node [shape=box, style="rounded,filled", fontname="Arial", fontsize=12, color="#2F5597", fillcolor="#EAF2F8"];
+    edge [fontname="Arial", fontsize=11, color="#555555"];
+
+    start [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+    n1 [label="Получить receive(code, q) или issue(code, q)", shape=parallelogram, fillcolor="#E4DFEC"];
+    n2 [label="Найти позицию по коду\nitems.get(code)"];
+    n3 [label="Позиция найдена?", shape=diamond, fillcolor="#FFF2CC"];
+    n4 [label="q > 0 и операция допустима?\nreceive: q ≤ Integer.MAX_VALUE − остаток\nissue: q ≤ остаток", shape=diamond, fillcolor="#FFF2CC"];
+    n5 [label="Изменить остаток\nreceive → increase(q), issue → decrease(q)"];
+    n6 [label="Записать движение в историю\nmovements.add(new StockMovement(...))"];
+    n8 [label="Вернуть ошибку\nIllegalArgumentException", fillcolor="#FCE4D6"];
+    end [label="Завершение", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+    n7 [label="По отдельной команде totals\ntotalsByCategory() суммирует текущие остатки", shape=note];
+
+    start -> n1 -> n2 -> n3;
+    n3 -> n4 [label="да"];
+    n3 -> n8 [label="нет"];
+    n4 -> n5 [label="да"];
+    n4 -> n8 [label="нет"];
+    n5 -> n6 -> end;
+    n8 -> end;
+    end -> n7 [style=dashed, arrowhead=none];
+}

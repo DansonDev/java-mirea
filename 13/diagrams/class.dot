@@ -1,0 +1,15 @@
+digraph C {
+graph [rankdir=TB, bgcolor="white", pad=0.18, nodesep=0.3, ranksep=0.4];
+node [shape=record, style="filled", fontname="Arial", fontsize=13, margin="0.16,0.1", color="#2F5597", fillcolor="#F7FBFF"];
+edge [fontname="Arial", fontsize=12, color="#435770", arrowsize=0.8];
+b [label="{Booking  «record»|- id, roomId : String\l- start, end : LocalDateTime\l|+ id(), roomId() : String\l+ start(), end() : LocalDateTime\l+ duration() : Duration\l}"];
+r [label="{BookingRepository|- data : List\<Booking\>\l|+ save(Booking) : void\l+ findByRoom(String) : List\<Booking\>\l~ findAll() : List\<Booking\>\l}"];
+s [label="{BookingService|- repo : BookingRepository\l- MIN_MINUTES, maxHours : int\l|+ BookingService(BookingRepository)\l~ BookingService(BookingRepository, int)\l+ book(id, room, start, end, now) : Booking\l+ isAvailable(room, start, end) : boolean\l- findConflict(room, start, end) : Booking\l~ overlaps(b, start, end) : boolean\l+ addConflictsCount() : int\l}",fillcolor="#EAF2F8"];
+c [label="{SelfCheck|- DAY : LocalDate\l- NOW : LocalDateTime\l- passed : int\l|+ main(String[]) : void\l- baseChecks() : void\l- extraChecks() : void\l- variantChecks() : void\l- check(String, boolean) : void\l- rejected(String, String, Runnable) : void\l- readCsv(String, boolean) : boolean\l- interactive() : void\l}"];
+{rank=same; c; s;}
+c -> s [style=dashed];
+c -> r [style=dashed];
+c -> b [style=dashed];
+s -> r [label=" 1",arrowtail=odiamond,dir=both];
+r -> b [label=" 0..*",arrowtail=odiamond,dir=both];
+}

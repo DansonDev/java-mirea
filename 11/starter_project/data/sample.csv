@@ -1,0 +1,17 @@
+inn;name;email
+# Корректные записи
+7701234567;Alpha LLC;office@gmail.com
+781234567890;Beta Inc;info@mail.ru
+123;Короткий ИНН;short@gmail.com
+12345678901;ИНН из 11 цифр;short@mail.ru
+12345abc90;Буквы в ИНН;letters@yandex.ru
+7700000000;Без собаки;wrongmail
+7700000000;Пустая левая часть;@gmail.com
+7701234567;Дубликат;other@mail.ru
+7700000000;Два поля
+
+7700000001;Разрешённый домен;first@yandex.ru
+7700000002;Чужой домен;second@example.com
+7700000003;Ложный суффикс;third@fakegmail.com
+7700000004;Два символа;fourth@@mail.ru
+7700000005;После ошибок;last@gmail.com

@@ -1,0 +1,18 @@
+code;name;category;quantity;expected
+# Корректные позиции
+NB-01;Notebook;COMPUTER;12;OK:qty=12
+MN-01;Monitor;DISPLAY;7;OK:qty=7
+KB-01;Keyboard;PERIPHERAL;20;OK:qty=20
+SW-01;Switch;NETWORK;5;OK:qty=5
+# Ошибки и нулевой остаток
+NB-01;Notebook Pro;COMPUTER;3;SKIP:code already exists
+XX-01;Broken;COMPUTER;-5;SKIP:quantity < 0
+YY-01;Unknown;UNKNOWN;10;SKIP:category not found
+ZP-01;Zero Item;PERIPHERAL;0;OK:qty=0
+;No code;DISPLAY;1;SKIP:code is blank
+MN-02;Monitor;DISPLAY;abc;SKIP:quantity not a number
+# Вариант 5: две разные позиции ACCESSORY, общий остаток 30
+AC-01;Adapter;ACCESSORY;30;OK:qty=30
+AC-02;Cable;ACCESSORY;0;OK:qty=0
+AC-02;Spare Cable;ACCESSORY;2;SKIP:code already exists
+AC-03;Dock;ACCESSORY;-1;SKIP:quantity < 0

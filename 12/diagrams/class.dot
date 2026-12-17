@@ -1,0 +1,13 @@
+digraph Classes {
+    graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.45, ranksep=0.6, size="13,9!", dpi=144, label="Диаграмма классов · аналитика продаж", labelloc=t, fontname="Times New Roman", fontsize=20];
+    node [shape=record, style="filled", fontname="Times New Roman", fontsize=13, color="#2F5597", fillcolor="#F7FBFF", margin="0.15,0.1"];
+    edge [fontname="Times New Roman", fontsize=12, color="#555555", style=dashed, arrowhead=open];
+
+    check [label="{SelfCheck|- SERVICE: SalesAnalyticsService\l- LARGE_SALE_MIN: double\l|+ main(String[]): void\l- runBaseChecks(): void\l- runVariantChecks(): void\l- runInputChecks(): void\l- runCsv(Path): void\l- runInteractive(): void\l- parseSale(String[]): Sale\l}"];
+    analytics [label="{SalesAnalyticsService|+ topSales(List\<Sale\>, double, int): List\<Sale\>\l+ maxSale(List\<Sale\>): Optional\<Sale\>\l+ totalsByManager(List\<Sale\>): Map\<String, Double\>\l+ averageByRegion(List\<Sale\>, String): double\l+ sortByRegionThenAmount(List\<Sale\>): List\<Sale\>\l}"];
+    sale [label="{«record» Sale|- id: String\l- manager: String\l- region: String\l- amount: double\l|+ id(): String\l+ manager(): String\l+ region(): String\l+ amount(): double\l}"];
+
+    check -> analytics [label="вызывает"];
+    check -> sale [label="создаёт"];
+    analytics -> sale [label="обрабатывает"];
+}

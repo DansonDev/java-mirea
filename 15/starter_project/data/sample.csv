@@ -1,0 +1,17 @@
+type;recipient;message
+# Исходные запросы
+EMAIL;user@example.com;Meeting moved
+SMS;+79990000000;Code 1234
+INTERNAL;u-100;Task updated
+# Четыре ошибки из приложения А
+EMAIL;user;Bad email without at
+SMS;89990000000;Bad phone without plus
+INTERNAL;;Empty recipient
+EMAIL;admin@example.com;
+# После ошибок обработка продолжается
+EMAIL;boss@example.com;System notification
+# Вариант 5
+EMAIL;user@test.ru;Test
+EMAIL;user@edu.org;Lesson
+EMAIL;user@other.ru;Unknown domain
+EMAIL;user@sub.example.com;Subdomain

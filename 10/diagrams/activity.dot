@@ -1,0 +1,35 @@
+digraph G {
+    graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.45];
+    node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, color="#2F5597", fillcolor="#EAF2F8"];
+    edge [fontname="Arial", fontsize=10, color="#555555"];
+
+    start [label="Начало", shape=oval, fillcolor="#E2F0D9"];
+    input [label="Получить тип, расстояние, вес и сумму"];
+    valid [label="Запрос прошёл\nпроверку?", shape=diamond, fillcolor="#FFF2CC"];
+    invalid [label="Сообщить об ошибке входных данных", fillcolor="#FCE4D6"];
+    select [label="Выбрать политику\nfactory.get(req.type())"];
+    supports [label="policy.supports(req)?", shape=diamond, fillcolor="#FFF2CC"];
+    reject [label="Выбросить IllegalArgumentException\nweight or distance exceeds limit", fillcolor="#FCE4D6"];
+    cost [label="Вызвать policy.calculateCost(req)\nполиморфно"];
+    standard [label="STANDARD (вариант 5А)\nmax(700, расстояние × 50)"];
+    express [label="EXPRESS\nmax(1000, расстояние × 100) + сумма × 0,01"];
+    pickup [label="PICKUP\n0"];
+    drone [label="DRONE\nрасстояние × 200"];
+    result [label="Вернуть стоимость"];
+    end [label="Завершение", shape=oval, fillcolor="#E2F0D9"];
+
+    start -> input -> valid;
+    valid -> select [label="да"];
+    valid -> invalid [label="нет"];
+    select -> supports;
+    supports -> cost [label="да"];
+    supports -> reject [label="нет"];
+    cost -> {standard express pickup drone};
+    {standard express pickup drone} -> result;
+    result -> end;
+    invalid -> end;
+    reject -> end;
+    {rank=same; select; invalid;}
+    {rank=same; cost; reject;}
+    {rank=same; standard; express; pickup; drone;}
+}

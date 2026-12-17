@@ -1,0 +1,22 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=0.2, nodesep=0.32, ranksep=0.29];
+node [shape=box, style="rounded,filled", fontname="Arial", fontsize=13, color="#2F5597", fillcolor="#EAF2F8", margin="0.16,0.10"];
+edge [fontname="Arial", fontsize=11, color="#555555"];
+start [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+end [label="Завершение", shape=oval, fillcolor="#FCE4D6", color="#C65911"];
+n1 [label="Получить NotificationRequest",shape=parallelogram,fillcolor="#E4DFEC",color="#7030A0"];
+n2 [label="Проверить запрос и type на null,\nrecipient и message на null и пустоту.\nПри ошибке сразу вернуть отказ."];
+n3 [label="Выбрать NotificationChannel через фабрику"];
+n4 [label="Канал поддерживает\nадресата?",shape=diamond,fillcolor="#FFF2CC",color="#BF9000"];
+a [label="EMAIL · Вариант 5\naddEmailDomain выделяет домен.\nsupports допускает только\nexample.com, test.ru и edu.org.",shape=note, fillcolor="#F7FBFF",fontsize=11];
+n5 [label="Вызвать send через интерфейс"];
+n6 [label="Вернуть NotificationResult\nвыбранного канала"];
+n7 [label="Вернуть NotificationResult\nfalse, invalid recipient",fillcolor="#FCE4D6",color="#C65911"];
+start -> n1 -> n2 -> n3 -> n4;
+{rank=same; n4; a}
+n4 -> a [style=dashed,dir=none];
+n4 -> n5 [label="да"];
+n4 -> n7 [label="нет"];
+n5 -> n6 -> end;
+n7 -> end;
+}

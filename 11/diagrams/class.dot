@@ -1,0 +1,24 @@
+digraph C {
+    graph [rankdir=TB, bgcolor="white", pad=0.2, nodesep=0.32, ranksep=0.6];
+    node [shape=record, style=filled, fontname="Arial", fontsize=11, color="#2F5597", fillcolor="#F7FBFF"];
+    edge [fontname="Arial", fontsize=9, color="#555555"];
+    self [label="{SelfCheck|+ main(String[]) : void\l}"];
+    importer [label="{ClientImporter|- parser : ClientCsvParser\l- validator : ClientValidator\l- repository : ClientRepository\l|+ ClientImporter(ClientRepository)\l+ importFile(Path) : ImportResult\l}"];
+    parser [label="{ClientCsvParser|+ parse(String, int) : ClientDraft\l}"];
+    validator [label="{ClientValidator|- ALLOWED_DOMAINS : List\<String\>\l|+ validate(ClientDraft) : List\<String\>\l+ addEmailDomain(String) : String\l- emailError(String) : String\l}"];
+    repository [label="{ClientRepository|- data : Map\<String, Client\>\l|+ save(Client) : void\l+ findByInn(String) : Client\l}"];
+    result [label="{ImportResult|- accepted : int\l- errors : List\<ImportError\>\l|+ addAccepted() : void\l+ addError(ImportError) : void\l+ accepted() : int\l+ rejected() : int\l+ errors() : List\<ImportError\>\l}"];
+    draft [label="{ClientDraft «record»|inn : String\lname : String\lemail : String\l}"];
+    client [label="{Client «record»|inn : String\lname : String\lemail : String\l}"];
+    error [label="{ImportError «record»|lineNumber : int\lmessage : String\l|+ toString() : String\l}"];
+
+    self -> importer [style=dashed, arrowhead=open];
+    importer -> parser [arrowtail=diamond, dir=both, arrowhead=none];
+    importer -> validator [arrowtail=diamond, dir=both, arrowhead=none];
+    importer -> repository [arrowtail=odiamond, dir=both, arrowhead=none];
+    importer -> result [style=dashed, arrowhead=open, label="возвращает"];
+    parser -> draft [style=dashed, arrowhead=open];
+    validator -> draft [style=dashed, arrowhead=open];
+    repository -> client [arrowtail=odiamond, dir=both, arrowhead=none];
+    result -> error [arrowtail=odiamond, dir=both, arrowhead=none];
+}

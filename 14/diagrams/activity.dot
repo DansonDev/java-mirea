@@ -1,0 +1,41 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=0.16, nodesep=0.26, ranksep=0.26, dpi=260];
+  node [shape=box, style="rounded,filled", fontname="Times New Roman", fontsize=14, color="#2F5597", fillcolor="#EAF2F8", margin="0.14,0.07"];
+  edge [fontname="Times New Roman", fontsize=12, color="#425466", arrowsize=0.75];
+  start [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+  end [label="Завершение", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+  n1 [label="Прочитать правило и код calculate"];
+  n2 [label="Выбрать границы KPI 79.99 / 80.00, оклада −1 / 0,\nрейтинга 0 / 1 и 5 / 6, стажа −1 / 0 и 5 / 6"];
+  n3 [label="Написать тест и запустить его"];
+  a [label="А. Сравнить рейтинг 4 и 5\nПроверить надбавку 0.10"];
+  b [label="Б. Вызвать для каждого поля\naddNegativeRejectionTest(field)"];
+  n4 [label="Тест падает ожидаемо?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+  n5 [label="Исправить условие или ставку в calculate"];
+  n6 [label="Запустить весь набор через mvn test"];
+  n7 [label="Все тесты зелёные?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+  n8 [label="Разобрать сбой,\nуточнить случай"];
+  review [label="Проверить код на повторы\nи повторить проверки"];
+  start -> n1 -> n2 -> n3;
+  n3 -> a;
+  base [label="Базовый случай\nПроверить порог KPI"];
+  n3 -> base -> n4;
+  n3 -> b;
+  a -> n4;
+  b -> n4;
+  n4 -> n5 [label="да"];
+  retry [label="Усилить тест"];
+  {rank=same; retry; n4;}
+  n4 -> retry [label="нет"];
+  retry:e -> n3:e [constraint=false];
+  n5 -> n6 -> n7;
+  n7 -> review [label="да"];
+  review -> end;
+  n7 -> n8 [label="нет"];
+  right [shape=point,width=0.01,label="",style=invis];
+  {rank=same; retry; right;}
+  retry -> right [style=invis,minlen=2];
+  n8:e -> right [constraint=false,arrowhead=none];
+  right -> n3:ne [constraint=false];
+  {rank=same; a; base; b;}
+  {rank=same; n7; n8;}
+}

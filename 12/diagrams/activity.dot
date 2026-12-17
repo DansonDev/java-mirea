@@ -1,0 +1,28 @@
+digraph Activity {
+    graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.4, ranksep=0.4, size="13,9!", dpi=144, label="Activity-диаграмма · topSales", labelloc=t, fontname="Times New Roman", fontsize=20];
+    node [shape=box, style="rounded,filled", fontname="Times New Roman", fontsize=14, color="#2F5597", fillcolor="#EAF2F8", margin="0.25,0.12"];
+    edge [fontname="Times New Roman", fontsize=12, color="#555555"];
+
+    start [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+    input [label="Получить список продаж, порог min и лимит", shape=parallelogram];
+    limit [label="Лимит меньше нуля?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+    error [label="Сообщить об ошибке лимита", fillcolor="#FCE4D6", color="#C65911"];
+    stream [label="Сформировать поток продаж"];
+    filter [label="Оставить продажи с суммой не ниже min"];
+    sort [label="Упорядочить по сумме по убыванию\nПри равенстве сравнить регионы по возрастанию"];
+    collect [label="Взять до limit продаж и собрать новый список"];
+    found [label="В списке есть продажи?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+    result [label="Вернуть найденные продажи"];
+    empty [label="Вернуть пустой список"];
+    end [label="Завершение", shape=oval, fillcolor="#FCE4D6", color="#C65911"];
+
+    start -> input -> limit;
+    limit -> error [label="да"];
+    limit -> stream [label="нет"];
+    stream -> filter -> sort -> collect -> found;
+    found -> result [label="да"];
+    found -> empty [label="нет"];
+    result -> end;
+    empty -> end;
+    error -> end;
+}
